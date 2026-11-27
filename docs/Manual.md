@@ -275,8 +275,8 @@ the screen flashes it from its SD card and comes back after about a minute.
 
 ## Web interface
 
-[Mainsail](https://docs.mainsail.xyz) runs on the Pi at `http://<address of the Pi>:8080` (port 80
-stays with OctoPrint): dashboard, file upload, the configuration files, the console, updates
+[Mainsail](https://docs.mainsail.xyz) runs on the Pi at `http://<address of the Pi>:8080`:
+dashboard, file upload, the configuration files, the console, updates
 (Mainsail itself updates in the update panel too). Set up on this printer by hand, not by
 `install.sh`: files in `/var/www/mainsail`, nginx site `/etc/nginx/sites-available/mainsail`.
 
