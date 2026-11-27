@@ -1,0 +1,281 @@
+# Artillery Genius with Klipper: User Manual
+
+This manual shows what the Artillery Genius looks like and how it is operated once it runs
+Klipper with KlipperGenius. All screenshots are taken from the touch screen picture (320 x 240,
+shown twice the size).
+
+The Genius keeps its own touch screen. A Raspberry Pi runs Klipper, Moonraker and KlipperScreen
+and streams the screen to the printer over the USB cable of the main board; the touches come back
+the same way. The look follows the Snapmaker J1 theme of
+[KlipperSnapmakerJ1](https://github.com/Nimrasol/KlipperSnapmakerJ1), with solid Genius blue
+buttons and larger text for the small screen.
+
+## Contents
+
+- [First start: check and calibrate](#first-start-check-and-calibrate)
+- [The screen at a glance](#the-screen-at-a-glance)
+- [Home page](#home-page)
+  - [Heaters](#heaters)
+  - [Home All, Service, Motors, Heaters](#home-all-service-motors-heaters)
+- [Printing](#printing)
+- [Temperature](#temperature)
+- [Move](#move)
+- [Extrude](#extrude)
+- [Bed Mesh](#bed-mesh)
+- [Z Offset](#z-offset)
+- [More](#more)
+  - [Tuning](#tuning)
+  - [Limits](#limits)
+  - [Fan](#fan)
+  - [Screen](#screen)
+  - [Console](#console)
+  - [Update](#update)
+  - [System](#system)
+- [Saving calibrations](#saving-calibrations)
+- [Updates](#updates)
+- [Troubleshooting](#troubleshooting)
+
+## First start: check and calibrate
+
+Klipper starts with the values taken over from the Marlin configuration of this printer. Before
+the first print, run these steps once, standing at the printer with a hand on the power switch:
+
+1. **Endstops:** in the [console](#console) send `QUERY_ENDSTOPS` with X and Y away from their
+   switches (all `open`), then with the axes pushed against them by hand (X and Y `TRIGGERED`).
+2. **Probe:** `BLTOUCH_DEBUG COMMAND=pin_down`, then `QUERY_PROBE` (`open`); push the pin up with
+   a finger, `QUERY_PROBE` again (`TRIGGERED`); `BLTOUCH_DEBUG COMMAND=pin_up`.
+3. **Directions:** on [Move](#move) with 10 mm: X+ moves the head to the right, Y+ brings the bed
+   to the front, Z+ lifts the head.
+4. **Home All** on the [home page](#home-page): X and Y go to their switches, then the probe
+   measures in the middle of the bed.
+5. **[Z Offset](#z-offset)** with a sheet of paper, then **[Bed Mesh](#bed-mesh)**, both at
+   printing temperature.
+
+## The screen at a glance
+
+<p align="center"><img src="manual/home.png" width="480" alt="Home page"></p>
+
+- **Title bar** (top): nozzle and bed temperature on the left, the page or the printer state
+  (Ready, Heating, Printing) in the middle, the time on the right.
+- **Action bar** (left), from the top:
+  - **Back** — one page back (inactive on the home page).
+  - **Home** — back to the home page (inactive on the home page).
+  - **More** (gear) — the [More](#more) menu; shown on the home page only.
+  - **Notifications** (bell) — messages of Klipper and KlipperScreen.
+- The printer has no power button on the screen: the Pi also serves other things. Shut the Pi
+  down under **More → System** if needed.
+
+## Home page
+
+### Heaters
+
+Each heater has a tile with its colored stripe (orange nozzle, blue bed):
+
+- the current temperature, and below it the **target**: while the heater is on the temperature
+  it heats to, while it is off the one **ON** would set (nozzle 200 °C, bed 60 °C);
+- **ON / OFF** beside it switches the heater; a heater that is on gets a blue frame;
+- a tap on the tile opens [Temperature](#temperature) for other targets and the material presets.
+
+### Home All, Service, Motors, Heaters
+
+| Button | Does |
+|---|---|
+| **Home All** | homes X, Y and Z (asks first) |
+| **Service** | moves the nozzle to the **service position**: X 115 (middle), Y 0 (bed to the back), Z 100 — for cleaning the nozzle or changing it. Homes first if needed; lifts Z before moving over the bed (asks first) |
+| **Motors** | switches the motors off, the axes can be moved by hand (asks first) |
+| **Heaters** | switches nozzle and bed off at once |
+
+<table>
+<tr>
+<td><img src="manual/home-all.png" width="320" alt="Home All"></td>
+<td><img src="manual/service.png" width="320" alt="Service position"></td>
+<td><img src="manual/motors-off.png" width="320" alt="Motors off"></td>
+</tr>
+</table>
+
+Below them: **Print** (the files), **Move** and **Mesh** ([Bed Mesh](#bed-mesh)).
+
+The service position is the Klipper macro `SERVICE_POSITION` in `config/genius.cfg`; it can be
+started from the console or the web interface too.
+
+## Printing
+
+<p align="center"><img src="manual/print-files.png" width="480" alt="Print files"></p>
+
+**Print** lists the G-code files on the Pi, sortable by name, date and size. A tap on a file
+shows its details and starts it. Files come from the slicer: set up a printer host of the type
+**Moonraker** (OrcaSlicer, PrusaSlicer, Cura with the Moonraker plugin) with the address of the
+Pi, port 7125; the slicer uploads and starts the print.
+
+While a print runs, KlipperScreen shows the print page with progress, temperatures, **Pause**,
+**Cancel** and **Tuning** (speed, flow, Z offset during the print).
+
+## Temperature
+
+<table>
+<tr>
+<td><img src="manual/temperature.png" width="400" alt="Temperature"></td>
+<td><img src="manual/temperature-keypad.png" width="400" alt="Temperature keypad"></td>
+</tr>
+</table>
+
+- **Extruder / Heater Bed:** a tap selects the heater, a tap on its temperature opens the keypad.
+- **PLA, ABS, PETG, FLEX:** material presets for the selected heaters; **Cooldown** switches off.
+- **Keypad:** type the target and confirm with the tick; **PID** starts a PID calibration of the
+  heater at the typed temperature (not while printing).
+- The graph shows the last minutes of all heaters.
+
+## Move
+
+<table>
+<tr>
+<td><img src="manual/move.png" width="400" alt="Move"></td>
+<td><img src="manual/move-settings.png" width="400" alt="Move settings"></td>
+</tr>
+</table>
+
+- The arrows point the way the printer moves: **Y−** at the top moves the bed to the back,
+  **Y+** brings it to the front, **Z+** lifts the head, **Z−** lowers it.
+- **Move Distance:** 0.1 to 50 mm per tap.
+- **Home** homes all axes, **Disable Motors** switches them off.
+- The fields **X / Y / Z** show the position (`?` until homed); a tap opens the advanced move page.
+- The gear opens the settings of the page (move speeds; the invert options are not needed on the
+  Genius).
+
+## Extrude
+
+<p align="center"><img src="manual/extrude.png" width="480" alt="Extrude"></p>
+
+Under **More → Extrude**: **Extrude** / **Retract** feed or pull the filament by the chosen
+distance and speed, **Load** / **Unload** run the filament macros if defined. The nozzle has to be
+at least 170 °C. **Pressure Advance** sets the value for the current filament.
+
+## Bed Mesh
+
+<p align="center"><img src="manual/mesh.png" width="480" alt="Bed mesh"></p>
+
+**Mesh** on the home page. **Calibrate** probes 6 x 6 points with the BLTouch (home first, the bed
+at printing temperature) and shows the mesh; **Add profile** stores it under a name, and
+KlipperScreen asks to [save](#saving-calibrations). A stored profile is loaded with a tap on it.
+
+## Z Offset
+
+<p align="center"><img src="manual/z-offset.png" width="480" alt="Z offset"></p>
+
+Under **More → Z Offset**, with the nozzle at printing temperature and the axes homed:
+
+1. **Start**: the probe measures the middle of the bed, then the nozzle moves above that point.
+2. Slide a sheet of paper under the nozzle. **Lower Nozzle** / **Raise Nozzle** with the distance
+   below until the paper moves with a slight scratch.
+3. **Accept**; KlipperScreen asks to [save](#saving-calibrations).
+
+The value from Marlin (1.02 mm) is the start value. During a print, fine adjustments go through
+**Tuning → Z+ / Z−**.
+
+## More
+
+<p align="center"><img src="manual/more.png" width="480" alt="More menu"></p>
+
+The gear in the action bar of the home page. The entries, in the order of the J1:
+
+| Entry | Content |
+|---|---|
+| **Temp** | [Temperature](#temperature) |
+| **Extrude** | [Extrude](#extrude) |
+| **Tuning** | [speed, flow and Z offset while printing](#tuning) |
+| **Limits** | [velocity and acceleration limits](#limits) |
+| **Fan** | [part cooling fan, hotend fan](#fan) |
+| **Network** | Wi-Fi of the Pi |
+| **Screen** | [settings of KlipperScreen](#screen) |
+| **Console** | [G-code console](#console) |
+| **Update** | [updates](#update) |
+| **System** | [Pi load, restart and shutdown](#system) |
+| **Bed Mesh** | [Bed Mesh](#bed-mesh) |
+| **Z Offset** | [Z Offset](#z-offset) |
+
+### Tuning
+
+<p align="center"><img src="manual/fine-tuning.png" width="480" alt="Tuning"></p>
+
+Z offset (babystepping), speed and extrusion factor, with their step sizes below. Mostly used
+during a print; a changed Z offset can be stored afterwards (KlipperScreen asks).
+
+### Limits
+
+<p align="center"><img src="manual/limits.png" width="480" alt="Limits"></p>
+
+Maximum acceleration, velocity, cruise ratio and square corner velocity for the current session;
+the reset buttons return to the values of the configuration.
+
+### Fan
+
+<p align="center"><img src="manual/fan.png" width="480" alt="Fan"></p>
+
+The part cooling fan (0–100 %, **Max**, off); the hotend fan runs by itself above 50 °C and is
+only shown.
+
+### Screen
+
+<p align="center"><img src="manual/screen-settings.png" width="480" alt="Screen settings"></p>
+
+Settings of KlipperScreen (appearance, behaviour, display). Keep the theme **genius-j1** and the
+font size **medium**: the pages are laid out for them.
+
+### Console
+
+<p align="center"><img src="manual/console.png" width="480" alt="Console"></p>
+
+Klipper's answers and any G-code command, eg `QUERY_ENDSTOPS`, `SERVICE_POSITION`, `SAVE_CONFIG`.
+
+### Update
+
+<p align="center"><img src="manual/update.png" width="480" alt="Update"></p>
+
+KlipperGenius, KlipperScreen, Klipper, Moonraker and the system packages of the Pi. See
+[Updates](#updates) for the order.
+
+### System
+
+<p align="center"><img src="manual/system.png" width="480" alt="System"></p>
+
+Load, memory and disk of the Pi; at the end restart and shutdown of the Pi, and restarts of
+Klipper and KlipperScreen.
+
+## Saving calibrations
+
+KlipperScreen asks **Save configuration?** whenever a calibration (Z offset, PID, bed mesh
+profile) has a result to store; **Accept** writes it to `printer.cfg` and restarts Klipper. There
+is no separate save entry in the menu. Not while printing.
+
+## Updates
+
+The update panel (**More → Update**, or the web interface) lists:
+
+| Entry | Offered |
+|---|---|
+| **KlipperGenius** | its releases (vX.Y.Z) |
+| **Klipper, Moonraker, KlipperScreen** | only up to the versions KlipperGenius is tested with |
+| **System packages** | Debian updates of the Pi |
+
+**Update KlipperGenius first**, then the others. After a Klipper update, the main board needs the
+matching firmware; on the Pi run
+
+    ~/KlipperGenius/scripts/genius_mcu_update.sh
+
+which builds Klipper with the touch screen patch and flashes it through the SD card of the main
+board (about a minute, Klipper restarts). A new touch screen firmware is sent with
+
+    ~/KlipperGenius/scripts/genius_tft_update.sh
+
+the screen flashes it from its SD card and comes back after about a minute.
+
+## Troubleshooting
+
+| What you see | Cause and fix |
+|---|---|
+| The touch screen shows **KlipperScreen: waiting for host...** | The stream is not running or the main board has no Klipper with the bridge. Check `sudo systemctl status klipperscreen-tft`; after a Klipper update run `genius_mcu_update.sh`. |
+| The screen stays at **booting** | The bootloader of the screen cannot use its SD card. Put a card with only `MKSTFT28.bin` on it (no old `MKSTFT28.CUR`) into the screen and switch the printer off and on. |
+| **Klipper: shutdown / lost communication** after switching the printer off and on | Normal: the main board restarted. **Restart** on the screen (or `FIRMWARE_RESTART`). |
+| Klipper reports a **firmware version mismatch** | Klipper was updated, the main board firmware not: `genius_mcu_update.sh`. |
+| Taps land beside the buttons | The touch calibration of the screen is off: put an empty file `reset.txt` on its SD card and switch it off and on, then tap the crosses. |
+| **Network** reports *not authorized* | KlipperScreen may not scan Wi-Fi on this Pi; set up the network with the tools of the Pi. |
