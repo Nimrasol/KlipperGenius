@@ -123,6 +123,12 @@ done
 # polkit: KlipperScreen may scan and join Wi-Fi (More -> Network)
 sed -e "s|@USER@|$USER|g" "$REPO_DIR/polkit/50-klipperscreen-networkmanager.rules"     | sudo tee /etc/polkit-1/rules.d/50-klipperscreen-networkmanager.rules >/dev/null
 
+# network name (<name>.local, More -> Network -> Network Name): avahi follows the host name, and
+# nss myhostname resolves a new name without editing /etc/hosts
+sudo sed -i 's/^host-name=/#host-name=/' /etc/avahi/avahi-daemon.conf
+dpkg -s libnss-myhostname >/dev/null 2>&1 || sudo apt-get install -y -qq libnss-myhostname
+grep -q "myhostname" /etc/nsswitch.conf || sudo sed -i 's/^hosts:\(\s*\)files/hosts:\1files myhostname/' /etc/nsswitch.conf
+
 # drop-in: Klipper flashes the main board itself after a Klipper or firmware/ update
 sudo mkdir -p /etc/systemd/system/klipper.service.d
 sed -e "s|@REPO@|$REPO_DIR|g" "$REPO_DIR/systemd/klipper.service.d/klippergenius.conf"     | sudo tee /etc/systemd/system/klipper.service.d/klippergenius.conf >/dev/null

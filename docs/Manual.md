@@ -30,6 +30,7 @@ buttons and larger text for the small screen.
   - [Screen](#screen)
   - [Console](#console)
   - [Update](#update)
+  - [Network](#network)
   - [System](#system)
 - [Saving calibrations](#saving-calibrations)
 - [Updates](#updates)
@@ -188,7 +189,7 @@ The gear in the action bar of the home page. The entries, in the order of the J1
 | **Tuning** | [speed, flow and Z offset while printing](#tuning) |
 | **Limits** | [velocity and acceleration limits](#limits) |
 | **Fan** | [part cooling fan, hotend fan](#fan) |
-| **Network** | Wi-Fi of the Pi |
+| **Network** | [Wi-Fi and the network name](#network) (`genius.local`) |
 | **Screen** | [settings of KlipperScreen](#screen) |
 | **Console** | [G-code console](#console) |
 | **Update** | [updates](#update) |
@@ -237,6 +238,16 @@ Klipper's answers and any G-code command, eg `QUERY_ENDSTOPS`, `SERVICE_POSITION
 KlipperGenius, KlipperScreen, Klipper, Moonraker and the system packages of the Pi. See
 [Updates](#updates) for the order.
 
+### Network
+
+As on the J1, two pages:
+
+- **WLAN** — the Wi-Fi networks around; connect, forget, the IP address of the Pi.
+- **Network Name** — the name of the printer in the network, `genius` by default: the printer is
+  reachable as `<name>.local`, also the address of the [web interface](#web-interface). Letters
+  a–z, digits and `-`; **Save** takes it over at once, without a restart. Give each printer its
+  own name when you have several.
+
 ### System
 
 <p align="center"><img src="manual/system.png" width="480" alt="System"></p>
@@ -275,8 +286,9 @@ the screen flashes it from its SD card and comes back after about a minute.
 
 ## Web interface
 
-[Mainsail](https://docs.mainsail.xyz) runs on the Pi at `http://<address of the Pi>:8080`:
-dashboard, file upload, the configuration files, the console, updates
+[Mainsail](https://docs.mainsail.xyz) runs on the Pi at **`http://genius.local`** (the
+[network name](#network); the IP address works as well, and the old port 8080 too): dashboard,
+file upload, the configuration files, the console, updates
 (Mainsail itself updates in the update panel too). Set up on this printer by hand, not by
 `install.sh`: files in `/var/www/mainsail`, nginx site `/etc/nginx/sites-available/mainsail`.
 

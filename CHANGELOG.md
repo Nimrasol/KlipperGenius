@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.4.0 (2026-11-27)
+
+- Network name as on the J1: More -> Network holds WLAN and **Network Name**; the printer answers as
+  `<name>.local` (default `genius`). `install.sh` lets avahi follow the host name and resolves a
+  new name at once (nss myhostname).
+- Manual: the network page, the web interface at `http://genius.local`.
+
 ## v1.3.0 (2026-11-27)
 
 - Wi-Fi in KlipperScreen (More -> Network): `install.sh` adds the polkit rule that lets it scan and

@@ -1,7 +1,7 @@
 # KlipperScreen add-on for the Artillery Genius: J1-style home page in place of the main menu.
 #
 # This file may be distributed under the terms of the GNU GPLv3 license.
-from . import home
+from . import home, hostname
 
 
 def init(screen):
@@ -10,6 +10,8 @@ def init(screen):
     def _load_panel(panel):
         if panel == "main_menu":
             return home
+        if panel == "genius_hostname":  # More -> Network -> Network Name, as on the J1
+            return hostname
         module = load_panel(panel)
         if panel == "move":
             _swap_y(screen, module.Panel)
@@ -49,7 +51,7 @@ def _more_button(screen):
 # the J1-only entries are left out, entries not named here follow at the end (Z Offset, Bed Mesh)
 MENU_ORDER = {
     ("__main", "more"): ("temperature", "extrude", "fine_tune", "limits", "fan",
-                         "network", "settings", "macros", "console", "updater", "system"),
+                         "genius_network", "settings", "macros", "console", "updater", "system"),
 }
 
 

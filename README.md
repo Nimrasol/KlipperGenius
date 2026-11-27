@@ -52,6 +52,9 @@ Raspberry Pi ── USB ──> MKS SGen L V2 ─┬─ USB serial port 0: Klipp
   changes), motors and heaters off, and Print, Move and Mesh below.
 - **All of Klipper.** Bed mesh with the BLTouch, input shaping, pressure advance, macros, the
   configuration in plain text, and Moonraker for the slicer and web interfaces.
+- **Found by name.** The printer answers as `genius.local`, with Mainsail at
+  `http://genius.local`; the name can be changed on the screen (More → Network → Network Name),
+  as on the J1.
 - **Updates in one place.** KlipperGenius is its own entry in the update manager; Klipper,
   Moonraker and KlipperScreen are offered only up to the versions it is tested with.
 - **Firmware updates without opening the printer.** The main board is flashed through its SD
