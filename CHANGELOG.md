@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.2.0 (2026-11-27)
+
+- Klipper flashes the main board itself when it starts after a Klipper or firmware update
+  (`klipper.service` drop-in), so updates from the screen need no SSH.
+- `genius_mcu_update.sh` refuses to flash while a print runs.
+- Load / Unload on the Extrude page work: `LOAD_FILAMENT` and `UNLOAD_FILAMENT` macros.
+- The touch screen firmware can be rebuilt: `tft/build.sh`; `FrameBuffer.c` lives only in `tft/`.
+- The tests run on every push (GitHub Actions).
+
 ## v1.1.1 (2026-11-27)
 
 - KlipperGenius.service is enabled, so Moonraker finds it and can restart KlipperScreen and the

@@ -147,8 +147,10 @@ While a print runs, KlipperScreen shows the print page with progress, temperatur
 <p align="center"><img src="manual/extrude.png" width="480" alt="Extrude"></p>
 
 Under **More → Extrude**: **Extrude** / **Retract** feed or pull the filament by the chosen
-distance and speed, **Load** / **Unload** run the filament macros if defined. The nozzle has to be
-at least 170 °C. **Pressure Advance** sets the value for the current filament.
+distance and speed. **Load** feeds new filament through the Hemera to the nozzle until it flows
+(65 mm), **Unload** softens the tip and pulls the filament out (60 mm). The nozzle has to be at
+least 170 °C; heat it to the temperature of the filament first. **Pressure Advance** sets the value
+for the current filament.
 
 ## Bed Mesh
 
@@ -257,13 +259,14 @@ The update panel (**More → Update**, or the web interface) lists:
 | **Klipper, Moonraker, KlipperScreen** | only up to the versions KlipperGenius is tested with |
 | **System packages** | Debian updates of the Pi |
 
-**Update KlipperGenius first**, then the others. After a Klipper update, the main board needs the
-matching firmware; on the Pi run
+**Update KlipperGenius first**, then the others. After a Klipper update the main board needs the
+matching firmware: Klipper builds it with the touch screen patch and flashes it through the SD card
+of the main board by itself when it starts (about a minute longer than usual; the touch screen is
+dark meanwhile). By hand, eg after an error, on the Pi:
 
     ~/KlipperGenius/scripts/genius_mcu_update.sh
 
-which builds Klipper with the touch screen patch and flashes it through the SD card of the main
-board (about a minute, Klipper restarts). A new touch screen firmware is sent with
+(not while printing). A new touch screen firmware is sent with
 
     ~/KlipperGenius/scripts/genius_tft_update.sh
 
@@ -273,9 +276,9 @@ the screen flashes it from its SD card and comes back after about a minute.
 
 | What you see | Cause and fix |
 |---|---|
-| The touch screen shows **KlipperScreen: waiting for host...** | The stream is not running or the main board has no Klipper with the bridge. Check `sudo systemctl status klipperscreen-tft`; after a Klipper update run `genius_mcu_update.sh`. |
+| The touch screen shows **KlipperScreen: waiting for host...** | The stream is not running or the main board has no Klipper with the bridge. Check `sudo systemctl status klipperscreen-tft`; right after a Klipper update wait a minute, Klipper flashes the main board first. |
 | The screen stays at **booting** | The bootloader of the screen cannot use its SD card. Put a card with only `MKSTFT28.bin` on it (no old `MKSTFT28.CUR`) into the screen and switch the printer off and on. |
 | **Klipper: shutdown / lost communication** after switching the printer off and on | Normal: the main board restarted. **Restart** on the screen (or `FIRMWARE_RESTART`). |
-| Klipper reports a **firmware version mismatch** | Klipper was updated, the main board firmware not: `genius_mcu_update.sh`. |
+| Klipper reports a **firmware version mismatch** | The automatic flash at the start of Klipper failed (eg printer switched off): switch the printer on and run `genius_mcu_update.sh`. |
 | Taps land beside the buttons | The touch calibration of the screen is off: put an empty file `reset.txt` on its SD card and switch it off and on, then tap the crosses. |
 | **Network** reports *not authorized* | KlipperScreen may not scan Wi-Fi on this Pi; set up the network with the tools of the Pi. |

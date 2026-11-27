@@ -1,0 +1,21 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the release check compares with the last tag
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy pyserial python-xlib
+      - name: stream (RLE, dirty areas, touch, firmware check)
+        run: python3 tft/fbhost.py --selftest
+      - name: touch screen decoder against the stream encoder
+        run: sh tft/test_decode.sh
+      - name: baud divisor of the main board bridge
+        run: sh firmware/klipper/test_divisor.sh
+      - name: version pins and touch screen firmware version
+        run: python3 scripts/genius_versions.py --check

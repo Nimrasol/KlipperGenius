@@ -110,8 +110,8 @@ Needs a Raspberry Pi with Klipper, Moonraker and KlipperScreen at the versions o
    entry and the services; Klipper and KlipperScreen stay unmodified.
 2. **Main board firmware:** put a FAT32 micro SD card into the SGen L V2. From Marlin: build the
    firmware with `~/KlipperGenius/firmware/build.sh`, copy `out/klipper.bin` as `firmware.bin` to
-   the card (Marlin offers it as a USB disk) and switch the printer off and on. Later updates:
-   `~/KlipperGenius/scripts/genius_mcu_update.sh`.
+   the card (Marlin offers it as a USB disk) and switch the printer off and on. Later updates flash
+   Klipper itself when it starts, through the same card.
 3. **Touch screen firmware, once:** copy to a FAT32 micro SD card (8 GB or less) `tft/MKSTFT28.bin`,
    and the folder `TFT28` and `config.ini` from the
    [BIGTREETECH TouchScreenFirmware](https://github.com/bigtreetech/BIGTREETECH-TouchScreenFirmware/tree/master/Copy%20to%20SD%20Card%20root%20directory%20to%20update)
@@ -135,8 +135,8 @@ Needs a Raspberry Pi with Klipper, Moonraker and KlipperScreen at the versions o
 | What changed | What to do |
 |---|---|
 | KlipperGenius | **Update** in the update panel (KlipperScreen or the web interface) |
-| Klipper (after a KlipperGenius update freed a newer one) | update Klipper, then `scripts/genius_mcu_update.sh` (the main board firmware has to match) |
-| touch screen firmware (`tft/`) | `scripts/genius_tft_update.sh` |
+| Klipper (after a KlipperGenius update freed a newer one) | **Update** in the update panel; at its next start Klipper builds and flashes the matching main board firmware itself (about a minute) |
+| touch screen firmware (`tft/`) | `scripts/genius_tft_update.sh` (rebuild it with `tft/build.sh`) |
 | Moonraker, KlipperScreen, system packages | **Update** in the update panel |
 
 Klipper, Moonraker and KlipperScreen are pinned to the versions of `versions.conf`: the update
