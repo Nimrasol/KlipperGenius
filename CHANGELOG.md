@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.1.1 (2026-11-27)
+
+- KlipperGenius.service is enabled, so Moonraker finds it and can restart KlipperScreen and the
+  stream after an update (v1.1.0 left it unknown to Moonraker).
+
 ## v1.1.0 (2026-11-27)
 
 - Updates of KlipperGenius restart KlipperScreen and the touch screen stream (KlipperGenius.service),

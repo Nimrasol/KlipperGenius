@@ -121,7 +121,7 @@ for unit in "$REPO_DIR"/systemd/*.service; do
         -e "s|@KS_CONF@|$KS_CONF|g" "$unit" | sudo tee "/etc/systemd/system/$(basename "$unit")" >/dev/null
 done
 sudo systemctl daemon-reload
-sudo systemctl enable -q klipperscreen-xvfb KlipperScreen klipperscreen-tft
+sudo systemctl enable -q klipperscreen-xvfb KlipperScreen klipperscreen-tft KlipperGenius
 
 echo "Installed. Restart Moonraker, Klipper, KlipperScreen and the TFT stream, eg"
 echo "  sudo systemctl restart moonraker klipper KlipperScreen klipperscreen-tft"
