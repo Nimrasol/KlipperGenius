@@ -120,6 +120,9 @@ for unit in "$REPO_DIR"/systemd/*.service; do
     sed -e "s|@USER@|$USER|g" -e "s|@HOME@|$HOME|g" -e "s|@REPO@|$REPO_DIR|g" -e "s|@KS_DIR@|$KS_DIR|g" \
         -e "s|@KS_CONF@|$KS_CONF|g" "$unit" | sudo tee "/etc/systemd/system/$(basename "$unit")" >/dev/null
 done
+# polkit: KlipperScreen may scan and join Wi-Fi (More -> Network)
+sed -e "s|@USER@|$USER|g" "$REPO_DIR/polkit/50-klipperscreen-networkmanager.rules"     | sudo tee /etc/polkit-1/rules.d/50-klipperscreen-networkmanager.rules >/dev/null
+
 # drop-in: Klipper flashes the main board itself after a Klipper or firmware/ update
 sudo mkdir -p /etc/systemd/system/klipper.service.d
 sed -e "s|@REPO@|$REPO_DIR|g" "$REPO_DIR/systemd/klipper.service.d/klippergenius.conf"     | sudo tee /etc/systemd/system/klipper.service.d/klippergenius.conf >/dev/null

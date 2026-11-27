@@ -33,6 +33,7 @@ buttons and larger text for the small screen.
   - [System](#system)
 - [Saving calibrations](#saving-calibrations)
 - [Updates](#updates)
+- [Web interface](#web-interface)
 - [Troubleshooting](#troubleshooting)
 
 ## First start: check and calibrate
@@ -272,6 +273,18 @@ dark meanwhile). By hand, eg after an error, on the Pi:
 
 the screen flashes it from its SD card and comes back after about a minute.
 
+## Web interface
+
+[Mainsail](https://docs.mainsail.xyz) runs on the Pi at `http://<address of the Pi>:8080` (port 80
+stays with OctoPrint): dashboard, file upload, the configuration files, the console, updates
+(Mainsail itself updates in the update panel too). Set up on this printer by hand, not by
+`install.sh`: files in `/var/www/mainsail`, nginx site `/etc/nginx/sites-available/mainsail`.
+
+Only the devices listed there have access, the same as `trusted_clients` in `moonraker.conf`:
+nginx forwards every request as coming from the Pi itself, so its `allow` lines are the lock. To
+add a device (eg a phone), add its address to both and run
+`sudo systemctl reload nginx && sudo systemctl restart moonraker`.
+
 ## Troubleshooting
 
 | What you see | Cause and fix |
@@ -281,4 +294,5 @@ the screen flashes it from its SD card and comes back after about a minute.
 | **Klipper: shutdown / lost communication** after switching the printer off and on | Normal: the main board restarted. **Restart** on the screen (or `FIRMWARE_RESTART`). |
 | Klipper reports a **firmware version mismatch** | The automatic flash at the start of Klipper failed (eg printer switched off): switch the printer on and run `genius_mcu_update.sh`. |
 | Taps land beside the buttons | The touch calibration of the screen is off: put an empty file `reset.txt` on its SD card and switch it off and on, then tap the crosses. |
-| **Network** reports *not authorized* | KlipperScreen may not scan Wi-Fi on this Pi; set up the network with the tools of the Pi. |
+| **Network** reports *not authorized* | The polkit rule of `install.sh` is missing: run `install.sh` again. |
+| The slicer or Mainsail gets *401 / 403* | The device is not in `trusted_clients` / the nginx `allow` list (see [Web interface](#web-interface)), eg after the router gave the PC a new address. |

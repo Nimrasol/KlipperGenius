@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.3.0 (2026-11-27)
+
+- Wi-Fi in KlipperScreen (More -> Network): `install.sh` adds the polkit rule that lets it scan and
+  connect (it reported "not authorized").
+- User manual: the web interface (Mainsail on port 8080) and who may reach it.
+
 ## v1.2.1 (2026-11-27)
 
 - The automatic main board flash looks for the board before building: with the printer switched off
