@@ -1,0 +1,8 @@
+[Unit]
+Description=Virtual 320x240 screen for KlipperScreen (streamed to the printer TFT)
+[Service]
+User=@USER@
+ExecStart=/usr/bin/Xvfb :99 -screen 0 320x240x16 -nolisten tcp
+Restart=always
+[Install]
+WantedBy=multi-user.target

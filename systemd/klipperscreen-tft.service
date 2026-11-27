@@ -1,0 +1,12 @@
+[Unit]
+Description=Stream KlipperScreen to the printer TFT over the Klipper USB->UART0 bridge
+After=KlipperScreen.service
+Requires=klipperscreen-xvfb.service
+[Service]
+User=@USER@
+# if02 = second CDC port of the Klipper MCU, bridged to UART0 / TFT
+ExecStart=/bin/sh -c "exec /usr/bin/python3 -u @REPO@/tft/fbhost.py --port $(ls /dev/serial/by-id/usb-Klipper_lpc1769_*-if02) --baud 2250000 --fps 10"
+Restart=always
+RestartSec=5
+[Install]
+WantedBy=multi-user.target

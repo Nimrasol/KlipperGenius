@@ -1,0 +1,12 @@
+[Unit]
+Description=KlipperScreen on the virtual screen :99
+After=moonraker.service klipperscreen-xvfb.service
+Requires=klipperscreen-xvfb.service
+[Service]
+User=@USER@
+Environment=DISPLAY=:99
+ExecStart=@HOME@/.KlipperScreen-env/bin/python @KS_DIR@/screen.py -c @KS_CONF@
+Restart=always
+RestartSec=5
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,7 @@
+# MKS SGen L V2 (LPC1769), 16 KiB bootloader, USB, plus the second USB CDC port bridged to UART0 (TFT)
+# Expanded with "make olddefconfig" by firmware/build.sh
+CONFIG_MACH_LPC176X=y
+CONFIG_MACH_LPC1769=y
+CONFIG_LPC_FLASH_START_4000=y
+CONFIG_LPC_USB=y
+CONFIG_USB_UART_BRIDGE=y
