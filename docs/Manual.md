@@ -304,8 +304,24 @@ As on the J1, with a **Cloudflare Tunnel**, set up by hand; KlipperGenius and it
 touch it. The tunnel is an outgoing connection of the Pi, no port is opened on the router.
 
 **Mainsail has no login.** Requests through the tunnel reach nginx from the Pi itself, so the
-`allow` list above lets them all in: **Cloudflare Access is the only lock.** Never add the route
-before the Access application exists.
+`allow` list above lets them all in; **Cloudflare Access is the lock.** Never add the route before
+the Access application exists.
+
+nginx tells Moonraker who asks: a request that passed Access (Cloudflare adds the header
+`Cf-Access-Jwt-Assertion`) counts as the Pi itself and is trusted; a tunnel request without it is
+passed on with the real address of the client (`Cf-Connecting-Ip`), which Moonraker refuses. So a
+route without Access shows the Mainsail page but cannot control the printer. In
+`/etc/nginx/sites-available/mainsail`:
+
+```
+map $http_cf_connecting_ip $genius_client { "" $remote_addr; default $http_cf_connecting_ip; }
+map $http_cf_access_jwt_assertion $genius_real_ip { "" $genius_client; default "127.0.0.1"; }
+# in the /websocket and API locations:
+proxy_set_header X-Real-IP $genius_real_ip;
+proxy_set_header X-Forwarded-For $genius_real_ip;
+```
+
+Without this, Mainsail behind the tunnel shows **Connection failed** (Moonraker: *Unauthorized*).
 
 1. **Login method and Access application** in the Zero Trust dashboard
    (`one.dash.cloudflare.com`), exactly as in the
