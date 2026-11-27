@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.4.1 (2026-11-27)
+
+- User manual: access from outside the home network with a Cloudflare Tunnel behind Cloudflare
+  Access, and the nginx setting that lets only requests that passed Access control the printer.
+
 ## v1.4.0 (2026-11-27)
 
 - Network name as on the J1: More -> Network holds WLAN and **Network Name**; the printer answers as
