@@ -2,17 +2,18 @@
 """KlipperGenius host side: stream the Xvfb screen KlipperScreen draws on to the printer TFT and
 feed its touches back as mouse input. Speaks the line protocol documented in FrameBuffer.c.
 
-  fbhost.py --port /dev/ttyACM0 --marlin          test path: lines wrapped in "M118 P2 ..." through Marlin
-  fbhost.py --port /dev/ttyACM1                   final path: raw Klipper USB->UART0 passthrough
-  fbhost.py ... --update MKSTFT28EVO.bin          push new TFT firmware, TFT reboots into it
+  fbhost.py --port <...-if02> --baud 2250000     stream over the Klipper USB->UART0 bridge
+  fbhost.py ... --update MKSTFT28.bin            push new TFT firmware, TFT reboots into it
 """
-import argparse, base64, binascii, os, sys, time
+import argparse, base64, binascii, struct, sys, time
 import numpy as np
 import serial
 from Xlib import X, display as xdisplay
 from Xlib.ext import xtest
 
 W, H, BAND = 320, 240, 16
+RUNS_PER_LINE = 250   # RLE runs per #D line (1000 base64 chars, below FB_LINE_MAX)
+REPAINT_S = 30        # full picture this often: a #W line has no checksum, a damaged one leaves a stain
 
 
 def rle(px):
@@ -57,20 +58,13 @@ def touch_xy(x, y):
 
 
 class Link:
-    def __init__(self, port, marlin, baud):
+    def __init__(self, port, baud):
         self.ser = serial.Serial(port, baud, timeout=0.05)
-        self.marlin = marlin
-        # Marlin MAX_CMD_SIZE is 96: keep "M118 P2 #D<b64>.HH" below it; raw path takes long lines
-        self.runs_per_line = 20 if marlin else 250
         self.buf = b""
         self.pending = []  # TFT messages that arrived while waiting for something else
 
     def send(self, line):
-        if self.marlin:
-            self.ser.write(("M118 P2 %s\n" % line).encode())
-            self.wait("ok", 5)  # Marlin flow control: one command in flight
-        else:
-            self.ser.write((line + "\n").encode())
+        self.ser.write((line + "\n").encode())
 
     def lines(self):
         self.buf += self.ser.read(self.ser.in_waiting or 1)
@@ -79,9 +73,7 @@ class Link:
             s = raw.decode(errors="replace").strip()
             i = s.find("FB:")
             if i >= 0:
-                yield s[i + 3:]  # raw path still carries the "M118 P1 " prefix
-            elif s.startswith("ok"):
-                yield "ok"
+                yield s[i + 3:]  # the TFT prefixes "M118 P1 " (left from testing through Marlin)
 
     def wait(self, want, timeout):
         end = time.time() + timeout
@@ -92,22 +84,33 @@ class Link:
                 if s.startswith("UERR"):
                     raise RuntimeError(s)
                 self.pending.append(s)
-        raise TimeoutError("no '%s' from %s" % (want, "Marlin" if self.marlin and want == "ok" else "TFT"))
+        raise TimeoutError("no '%s' from the TFT" % (want,))
 
 
 def send_rect(link, frame, x, y, w, h):
     link.send("#W %d %d %d %d" % (x, y, w, h))
     data = rle(frame[y:y + h, x:x + w].ravel())
-    step = link.runs_per_line * 3
+    step = RUNS_PER_LINE * 3
     for i in range(0, len(data), step):
         link.send("#D" + checked_b64(data[i:i + step]))
 
 
+def check_firmware(fw):
+    """The TFT flashes whatever it gets and then hangs at "booting": accept only an STM32F107 image
+    linked behind the 28 KiB MKS bootloader (stack in its 64 KiB RAM, reset vector in the app)."""
+    if len(fw) < 1024:
+        raise SystemExit("not a TFT firmware: %d bytes" % len(fw))
+    sp, reset = struct.unpack_from("<II", fw)
+    if not (0x20000000 < sp <= 0x20010000 and 0x08007000 <= (reset & ~1) < 0x08040000):
+        raise SystemExit("not a firmware for this TFT (stack 0x%08X, reset 0x%08X)" % (sp, reset))
+
+
 def update(link, path):
     fw = open(path, "rb").read()
+    check_firmware(fw)
     link.send("#UB %d" % len(fw))
     link.wait("A", 10)
-    step = (link.runs_per_line * 3) if link.marlin else 600
+    step = 600
     for i in range(0, len(fw), step):
         link.send("#UD" + checked_b64(fw[i:i + step]))
         link.wait("A", 10)
@@ -121,9 +124,11 @@ def stream(link, disp_name, fps):
     root = d.screen().root
     grab = lambda: np.frombuffer(root.get_image(0, 0, W, H, X.ZPixmap, 0xFFFFFFFF).data,
                                  dtype="<u2").reshape(H, W).copy()  # Xvfb depth 16 = RGB565
-    prev, down = None, False
+    prev, down, painted = None, False, time.time()
     while True:
         t0 = time.time()
+        if t0 - painted > REPAINT_S:
+            prev, painted = None, t0
         frame = grab()
         rects = dirty_rects(frame, prev)
         if len(rects) > 3:
@@ -167,6 +172,14 @@ def selftest():
     assert dirty_rects(a, None) == [(0, 0, W, H)]
     assert checked_b64(b"\x01\x02\x03") == "AQID.06"
     assert touch_xy(65533, 400) == (0, H - 1) and touch_xy(100, 50) == (100, 50)
+    check_firmware(struct.pack("<II", 0x2000F000, 0x08007131) + bytes(2048))
+    for bad in (b"x", struct.pack("<II", 0x20018000, 0x08007131) + bytes(2048),   # GD32 RAM size
+                struct.pack("<II", 0x2000F000, 0x08000131) + bytes(2048)):         # over the bootloader
+        try:
+            check_firmware(bad)
+        except SystemExit:
+            continue
+        raise AssertionError("accepted a bad firmware")
     print("selftest ok")
 
 
@@ -174,7 +187,6 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--port")
     ap.add_argument("--baud", type=int, default=250000)
-    ap.add_argument("--marlin", action="store_true")
     ap.add_argument("--display", default=":99")
     ap.add_argument("--fps", type=float, default=10)
     ap.add_argument("--update")
@@ -183,7 +195,7 @@ if __name__ == "__main__":
     if a.selftest:
         selftest()
         sys.exit()
-    link = Link(a.port, a.marlin, a.baud)
+    link = Link(a.port, a.baud)
     time.sleep(0.3)  # the bridge switches its UART baud a moment after the port opens
     for attempt in range(5):
         link.send("")  # newline flushes any half line the TFT still holds

@@ -14,6 +14,7 @@ from ks_includes.screen_panel import ScreenPanel
 # heater, name, icon, target for ON (PLA)
 HEATERS = (("extruder", "Nozzle", "extruder", 200),
            ("heater_bed", "Bed", "bed", 60))
+DEFAULT_TARGET = {heater: target for heater, _name, _icon, target in HEATERS}
 COLUMNS = (11, 9)  # width shares: heaters, buttons
 READY_MARGIN = 5
 NAV_ICON_SCALE = 2.2  # Print / Move / Mesh
@@ -121,8 +122,7 @@ class Panel(ScreenPanel):
         return self._printer.get_stat(heater, name) or 0
 
     def _power(self, widget, heater):
-        default = dict((h, t) for h, _n, _i, t in HEATERS)[heater]
-        target = 0 if self._stat(heater, "target") > 0 else default
+        target = 0 if self._stat(heater, "target") > 0 else DEFAULT_TARGET[heater]
         self._screen._ws.api.gcode_script(
             "SET_HEATER_TEMPERATURE HEATER=%s TARGET=%d" % (heater, target))
 
@@ -141,7 +141,7 @@ class Panel(ScreenPanel):
             temp, target = self._stat(heater, "temperature"), self._stat(heater, "target")
             w["temp"].set_markup("<big>%.0f°C</big>" % temp)
             # as on the J1: the temperature the heater goes to, while off the one ON would set
-            goal = target or dict((h, t) for h, _n, _i, t in HEATERS)[heater]
+            goal = target or DEFAULT_TARGET[heater]
             w["target"].set_markup("<small>→ %d°C</small>" % goal)
             w["power"].set_label(_("OFF") if target > 0 else _("ON"))
             for key in ("tile", "power"):

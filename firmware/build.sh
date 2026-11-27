@@ -8,10 +8,14 @@ set -e
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 KLIPPER_DIR="${KLIPPER_DIR:-$HOME/klipper}"
 BUILD_DIR="${BUILD_DIR:-$HOME/klipper-genius-fw}"
-COMMIT=$(awk '$1 == "klipper" {print $2}' "$REPO_DIR/versions.conf")
-
-git -C "$KLIPPER_DIR" cat-file -e "$COMMIT^{commit}" 2>/dev/null \
-    || git -C "$KLIPPER_DIR" fetch -q origin
+PIN=$(awk '$1 == "klipper" {print $2}' "$REPO_DIR/versions.conf")
+# Build the Klipper the host runs: a firmware for another commit makes Klipper refuse the board
+COMMIT=$(git -C "$KLIPPER_DIR" rev-parse HEAD)
+if [ "$COMMIT" != "$PIN" ]; then
+    echo "$KLIPPER_DIR is at ${COMMIT:0:8}, KlipperGenius is tested with ${PIN:0:8}:" \
+         "update Klipper in the update manager first" >&2
+    exit 1
+fi
 if [ -d "$BUILD_DIR" ]; then
     git -C "$BUILD_DIR" checkout -q --force --detach "$COMMIT"
     git -C "$BUILD_DIR" clean -qfdx

@@ -1,0 +1,7 @@
+[Unit]
+Description=Restart KlipperScreen and the TFT stream after a KlipperGenius update
+# Moonraker restarts this service (managed_services of the KlipperGenius entry), so changes of the
+# add-on, the theme and fbhost.py take effect right after the update
+[Service]
+Type=oneshot
+ExecStart=/bin/systemctl restart KlipperScreen klipperscreen-tft

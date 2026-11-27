@@ -68,14 +68,16 @@ UART0_IRQHandler(void)
     }
 }
 
-void
-usb_bridge_set_baud(uint32_t baud)
+// Pick DL, DivAddVal, MulVal for pclk / (16 * DL * (1 + div/mul)) closest to baud.
+// Pure arithmetic, tested on the host by firmware/klipper/test_divisor.sh.
+static void
+bridge_divisor(uint32_t pclk, uint32_t baud, uint32_t *best_dl, uint32_t *best_div,
+               uint32_t *best_mul)
 {
-    if (!baud)
-        return;
-    // pick DL, DivAddVal, MulVal for pclk / (16 * DL * (1 + div/mul)) closest to baud
-    uint32_t pclk = get_pclock_frequency(PCLK_UART0);
-    uint32_t best_err = ~0, best_dl = 1, best_div = 0, best_mul = 1, mul, div;
+    uint32_t best_err = ~0, mul, div;
+    *best_dl = 1;
+    *best_div = 0;
+    *best_mul = 1;
     for (mul = 1; mul <= 15; mul++) {
         for (div = 0; div < mul; div++) {
             uint64_t den = (uint64_t)16 * baud * (mul + div);
@@ -86,12 +88,21 @@ usb_bridge_set_baud(uint32_t baud)
             uint32_t err = got > baud ? got - baud : baud - got;
             if (err < best_err) {
                 best_err = err;
-                best_dl = dl;
-                best_div = div;
-                best_mul = mul;
+                *best_dl = dl;
+                *best_div = div;
+                *best_mul = mul;
             }
         }
     }
+}
+
+void
+usb_bridge_set_baud(uint32_t baud)
+{
+    if (!baud)
+        return;
+    uint32_t best_dl, best_div, best_mul;
+    bridge_divisor(get_pclock_frequency(PCLK_UART0), baud, &best_dl, &best_div, &best_mul);
     irqstatus_t flag = irq_save();
     LPC_UART0->LCR = (1<<7);  // DLAB
     LPC_UART0->DLL = best_dl & 0xff;

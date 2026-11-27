@@ -9,7 +9,7 @@
 # Moonraker reads moonraker/KlipperGenius.conf (included from
 # moonraker.conf), so the pins arrive with an update of this repository.
 # Run after changing versions.conf; --check fails when the two differ.
-import argparse, os, sys
+import argparse, os, subprocess, sys
 
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VERSIONS = os.path.join(REPO_DIR, "versions.conf")
@@ -38,6 +38,22 @@ def pin_block(versions):
     return "\n".join(lines) + "\n"
 
 
+def check_tft_version():
+    # genius_tft_update.sh updates the touch screen only when FB_VERSION differs: a new
+    # tft/MKSTFT28.bin with the same FB_VERSION as the last release would never reach the screen
+    def git(*args):
+        return subprocess.run(["git", "-C", REPO_DIR, *args], capture_output=True, text=True)
+    tag = git("describe", "--tags", "--abbrev=0").stdout.strip()
+    if not tag:
+        return
+    bin_changed = git("diff", "--quiet", tag, "--", "tft/MKSTFT28.bin").returncode != 0
+    version_changed = git("diff", "-G", "define FB_VERSION", "--quiet", tag, "--",
+                          "tft/FrameBuffer.c").returncode != 0
+    if bin_changed and not version_changed:
+        sys.exit("tft/MKSTFT28.bin changed since %s but FB_VERSION in tft/FrameBuffer.c did not:"
+                 " raise it and rebuild the firmware" % (tag,))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true",
@@ -51,6 +67,7 @@ def main():
     end = conf.index(END) + len(END) + 1
     new = conf[:start] + pin_block(read_versions()) + conf[end:]
     if args.check:
+        check_tft_version()
         if new != conf:
             sys.exit("The pinned versions differ from versions.conf; run"
                      " scripts/genius_versions.py")

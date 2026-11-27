@@ -76,7 +76,7 @@ EOF
 fi
 grep -qF "[include KlipperGenius.moonraker.conf]" "$MOONRAKER_CONF" \
     || printf '\n[include KlipperGenius.moonraker.conf]\n' >> "$MOONRAKER_CONF"
-for service in KlipperScreen klipperscreen-tft; do
+for service in KlipperScreen klipperscreen-tft KlipperGenius; do
     grep -qxF "$service" "$DATA_DIR/moonraker.asvc" 2>/dev/null || echo "$service" >> "$DATA_DIR/moonraker.asvc"
 done
 
