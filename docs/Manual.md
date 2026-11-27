@@ -35,6 +35,7 @@ buttons and larger text for the small screen.
 - [Saving calibrations](#saving-calibrations)
 - [Updates](#updates)
 - [Web interface](#web-interface)
+  - [Access from outside the home network](#access-from-outside-the-home-network)
 - [Troubleshooting](#troubleshooting)
 
 ## First start: check and calibrate
@@ -296,6 +297,39 @@ Only the devices listed there have access, the same as `trusted_clients` in `moo
 nginx forwards every request as coming from the Pi itself, so its `allow` lines are the lock. To
 add a device (eg a phone), add its address to both and run
 `sudo systemctl reload nginx && sudo systemctl restart moonraker`.
+
+### Access from outside the home network
+
+As on the J1, with a **Cloudflare Tunnel**, set up by hand; KlipperGenius and its updates do not
+touch it. The tunnel is an outgoing connection of the Pi, no port is opened on the router.
+
+**Mainsail has no login.** Requests through the tunnel reach nginx from the Pi itself, so the
+`allow` list above lets them all in: **Cloudflare Access is the only lock.** Never add the route
+before the Access application exists.
+
+1. **Login method and Access application** in the Zero Trust dashboard
+   (`one.dash.cloudflare.com`), exactly as in the
+   [J1 manual](https://github.com/Nimrasol/KlipperSnapmakerJ1/blob/main/docs/Manual.md#access-from-outside-the-home-network)
+   steps 1 and 2: a self-hosted application for eg `genius.example.com`, policy **Allow** with
+   **Include → Emails** = your address (not *Everyone*).
+2. **Tunnel:** **Networks → Tunnels → Create a tunnel → Cloudflared**; keep the token secret.
+3. **On the Pi** (`ssh da@genius.local`), cloudflared for the 64-bit Pi (`arm64`) and the tunnel
+   as a service that starts with the Pi:
+
+   ```
+   curl -fsSL -o /tmp/cloudflared.deb https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-arm64.deb
+   sudo dpkg -i /tmp/cloudflared.deb
+   sudo cloudflared service install <token>
+   ```
+
+   The tunnel shows as **Healthy** in the dashboard.
+4. **Route:** in the tunnel **Public Hostname** (newer: **Published application routes**) **→ Add**:
+   subdomain `genius`, your domain, service **`http://localhost:80`** (`http`: Cloudflare encrypts
+   the connection to the browser). Do not leave the subdomain empty.
+
+**Check it** in a private browser window or on a phone with mobile data: `https://genius.example.com`
+must show the Cloudflare login and nothing of Mainsail before it. To remove the tunnel:
+`sudo cloudflared service uninstall`, `sudo apt remove cloudflared`, delete it in the dashboard.
 
 ## Troubleshooting
 
