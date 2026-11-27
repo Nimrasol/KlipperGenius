@@ -25,8 +25,9 @@ else
     esac
 fi
 
-BIN=$("$REPO_DIR/firmware/build.sh")
+# the board first: with the printer switched off there is nothing to flash, so no build
 PORT=$(ls /dev/serial/by-id/usb-Klipper_lpc1769_*-if00)
+BIN=$("$REPO_DIR/firmware/build.sh")
 if [ "$1" != "--if-needed" ]; then
     sudo systemctl stop klipper
     trap 'sudo systemctl start klipper' EXIT

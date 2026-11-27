@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.2.1 (2026-11-27)
+
+- The automatic main board flash looks for the board before building: with the printer switched off
+  Klipper starts at once instead of building for a minute on every boot.
+
 ## v1.2.0 (2026-11-27)
 
 - Klipper flashes the main board itself when it starts after a Klipper or firmware update
