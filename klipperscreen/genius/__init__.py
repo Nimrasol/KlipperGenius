@@ -17,6 +17,8 @@ def init(screen):
         module = load_panel(panel)
         if panel == "move":
             _swap_y(screen, module.Panel)
+        if panel == "zcalibrate":
+            _z_arrows(screen, module.Panel)
         return module
 
     screen._load_panel = _load_panel
@@ -129,6 +131,23 @@ def _swap_y(screen, panel_class):
         pos_grid.set_margin_top(margin)
         pos_grid.set_margin_start(margin)
         pos_grid.set_margin_end(margin)
+
+    panel_class.__init__ = __init__
+
+
+def _z_arrows(screen, panel_class):
+    # Z offset: Raise / Lower Nozzle with plain up / down arrows, as on the move panel (the closer /
+    # farther symbols read the wrong way round for a nozzle that moves)
+    if getattr(panel_class, "_genius_z_arrows", False):
+        return
+    panel_class._genius_z_arrows = True
+    init = panel_class.__init__
+
+    def __init__(self, *args, **kwargs):
+        init(self, *args, **kwargs)
+        scale = screen.gtk.img_scale * screen.gtk.button_image_scale
+        self.buttons["zpos"].set_image(screen.gtk.Image("arrow-up", scale, scale))
+        self.buttons["zneg"].set_image(screen.gtk.Image("arrow-down", scale, scale))
 
     panel_class.__init__ = __init__
 

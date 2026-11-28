@@ -46,6 +46,10 @@ if include in old:
 m = re.search(r"^serial:\s*(\S+)", old, re.M)
 serial = m.group(1) if m else (glob.glob("/dev/serial/by-id/usb-Klipper_lpc1769_*-if00") or ["/dev/serial/by-id/REPLACE-if00"])[0]
 saved = old[old.index("#*# <"):] if "#*# <" in old else ""
+if "z_offset" not in saved:  # the probe needs one before the first PROBE_CALIBRATE: Marlin M851 Z-1.02
+    saved = (saved or "#*# <---------------------- SAVE_CONFIG ---------------------->\n"
+             "#*# DO NOT EDIT THIS BLOCK OR BELOW. The contents are auto-generated.\n#*#\n") \
+        + "#*# [bltouch]\n#*# z_offset = 1.02\n"
 if old:
     os.rename(path, path + time.strftime(".before-genius-%Y%m%d-%H%M%S"))
 with open(path, "w") as f:

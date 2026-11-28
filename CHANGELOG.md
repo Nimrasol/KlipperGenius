@@ -4,6 +4,10 @@ Changes collect under **Unreleased**; a version tag is set only for a stable rel
 
 ## Unreleased
 
+- Probe z_offset only in the SAVE_CONFIG block of printer.cfg (install.sh starts it with Marlin's 1.02):
+  with it in genius.cfg Klipper refused SAVE_CONFIG after PROBE_CALIBRATE. Existing installs: add
+  `#*# [bltouch]` / `#*# z_offset = ...` to the SAVE_CONFIG block of printer.cfg before updating.
+- Z Offset page: Raise / Lower Nozzle with up / down arrows, as on the move page.
 - Touch screen backlight (PD14, the one free pin the bootloader sets as an output): off with KlipperScreen's screen
   saver, on with the next touch; touch screen firmware 4.
 
