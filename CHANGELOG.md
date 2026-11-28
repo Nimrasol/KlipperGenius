@@ -4,7 +4,7 @@ Changes collect under **Unreleased**; a version tag is set only for a stable rel
 
 ## Unreleased
 
-- Case light on P1.19 (`[output_pin light]`, high = on): `SET_PIN PIN=light VALUE=1` / `VALUE=0`.
+- Case light on P1.19 (`[output_pin light]`, the switch is active low): `SET_PIN PIN=light VALUE=1` / `VALUE=0`.
 
 ## v1.0.0 (2026-11-27)
 
