@@ -30,6 +30,7 @@ buttons and larger text for the small screen.
   - [Screen](#screen)
   - [Console](#console)
   - [Update](#update)
+  - [Light](#light)
   - [Network](#network)
   - [System](#system)
 - [Saving calibrations](#saving-calibrations)
@@ -190,13 +191,15 @@ The gear in the action bar of the home page. The entries, in the order of the J1
 | **Tuning** | [speed, flow and Z offset while printing](#tuning) |
 | **Limits** | [velocity and acceleration limits](#limits) |
 | **Fan** | [part cooling fan, hotend fan](#fan) |
+| **Light** | [case light and display timers](#light) (also in the print menu) |
 | **Network** | [Wi-Fi and the network name](#network) (`genius.local`) |
 | **Screen** | [settings of KlipperScreen](#screen) |
 | **Console** | [G-code console](#console) |
 | **Update** | [updates](#update) |
 | **System** | [Pi load, restart and shutdown](#system) |
-| **Bed Mesh** | [Bed Mesh](#bed-mesh) |
 | **Z Offset** | [Z Offset](#z-offset) |
+
+The bed mesh is on the home page (**Mesh**).
 
 ### Tuning
 
@@ -218,6 +221,22 @@ the reset buttons return to the values of the configuration.
 
 The part cooling fan (0–100 %, **Max**, off); the hotend fan runs by itself above 50 °C and is
 only shown.
+
+### Light
+
+<p align="center"><img src="manual/light.png" width="480" alt="Light"></p>
+
+As on the J1, for the switch on P1.19 (the light of the Genius is not dimmable):
+
+- **Case Light** switches it on and off (in the console: `SET_PIN PIN=light VALUE=1` / `VALUE=0`).
+- **Off after** — time without touch before the light goes off; **Never** keeps it on.
+- **Off after (Printing)** — the same during a print, eg longer or **Never** to watch the print;
+  **As without print** uses the time above.
+- The next touch, and a print that starts or ends, switch the light on again.
+- **Display** — the screen saver times of KlipperScreen without and during a print (the screen
+  turns black). With the same time for light and display both go dark at the same moment.
+
+After a restart of Klipper the light is off.
 
 ### Screen
 
