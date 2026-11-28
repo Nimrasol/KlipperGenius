@@ -22,7 +22,7 @@
   #define FB_BAUD 250000  // Marlin BAUDRATE_2; raised later for the Klipper USB->UART0 passthrough
 #endif
 
-#define FB_VERSION  "3"
+#define FB_VERSION  "4"
 #define FB_PORT     SERIAL_PORT
 #define FB_RX_SIZE  8192
 #define FB_LINE_MAX 1100
@@ -167,9 +167,9 @@ static void handleUpdate(const char * s)
 }
 
 #ifndef GD32F3XX
-  // Backlight of the Genius TFT, found by driving the free pins one by one (high = on); the
-  // bootloader switches it on, the BTT firmware never touches it
-  #define FB_BACKLIGHT PD12
+  // Backlight of the Genius TFT (high = on): the bootloader leaves it as an output set high, no
+  // other unused pin is; the BTT firmware never touches it
+  #define FB_BACKLIGHT PD14
 #endif
 
 static void setBacklight(uint8_t on)
