@@ -9,7 +9,8 @@ Changes collect under **Unreleased**; a version tag is set only for a stable rel
   As on the J1, a print sliced for another nozzle (Cura header, PrusaSlicer / OrcaSlicer settings)
   asks first, on the touch screen and in Mainsail (`SDCARD_PRINT_FILE` macro, `[respond]`).
   Limits moved to the print menu only, so More keeps 12 tiles. `max_extrude_cross_section: 5` for
-  nozzles up to 0.8 mm.
+  nozzles up to 0.8 mm. The Temperature page has a nozzle button with the installed size beside
+  Cooldown (now the snowflake alone), opening the choice.
 - Service dialog shows X 118 (the service position since the bed centre change).
 - Main board fan on FAN2 (P1.4) as `[controller_fan board_fan]`: on while motors or heaters are
   on, off 5 minutes after them.

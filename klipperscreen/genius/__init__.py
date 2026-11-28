@@ -1,6 +1,11 @@
 # KlipperScreen add-on for the Artillery Genius: J1-style home page in place of the main menu.
 #
 # This file may be distributed under the terms of the GNU GPLv3 license.
+import gi
+
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk
+
 from . import home, hostname, light, nozzle
 
 
@@ -21,6 +26,8 @@ def init(screen):
             _swap_y(screen, module.Panel)
         if panel == "zcalibrate":
             _z_arrows(screen, module.Panel)
+        if panel == "temperature":
+            _nozzle_button(screen, module.Panel)
         return module
 
     screen._load_panel = _load_panel
@@ -172,6 +179,50 @@ def _z_arrows(screen, panel_class):
         self.buttons["zneg"].set_image(screen.gtk.Image("arrow-down", scale, scale))
 
     panel_class.__init__ = __init__
+
+
+def _nozzle_button(screen, panel_class):
+    # Temperature page (a tap on the nozzle on the home page): the installed nozzle beside
+    # Cooldown, a tap opens the choice
+    if getattr(panel_class, "_genius_nozzle", False):
+        return
+    panel_class._genius_nozzle = True
+    create, activate, update = (panel_class.create_right_panel, panel_class.activate,
+                                panel_class.process_update)
+
+    def show(self):
+        size = nozzle.installed(self._printer)
+        self.genius_nozzle.set_label("-" if size is None else "%g" % size)
+
+    def create_right_panel(self):
+        right = create(self)
+        # Cooldown gives up half its width and with it the word, which no longer fits: the
+        # snowflake alone, as large as the adjust icon beside it
+        right.remove(right.get_child_at(0, 0))
+        cooldown = screen.gtk.Button("cool-down", None, "color4", self.bts * 1.4,
+                                     Gtk.PositionType.LEFT, 1)
+        cooldown.connect("clicked", self.set_temperature, "cooldown")
+        right.attach(cooldown, 0, 0, 1, 1)
+        self.genius_nozzle = screen.gtk.Button("extruder", None, "color2", self.bts,
+                                               Gtk.PositionType.LEFT, 1)
+        self.genius_nozzle.connect("clicked", lambda w: screen.show_panel("genius_nozzle",
+                                                                          _("Nozzle")))
+        right.attach(self.genius_nozzle, 1, 0, 1, 1)
+        show(self)
+        return right
+
+    def _activate(self):
+        activate(self)
+        show(self)
+
+    def process_update(self, action, data):
+        update(self, action, data)
+        if action == "notify_status_update" and "klippergenius" in data:
+            show(self)
+
+    panel_class.create_right_panel = create_right_panel
+    panel_class.activate = _activate
+    panel_class.process_update = process_update
 
 
 def _fit_keypad(screen):

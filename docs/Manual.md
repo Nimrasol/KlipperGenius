@@ -127,7 +127,10 @@ back to where the print stopped.
 </table>
 
 - **Extruder / Heater Bed:** a tap selects the heater, a tap on its temperature opens the keypad.
-- **PLA, ABS, PETG, FLEX:** material presets for the selected heaters; **Cooldown** switches off.
+- **PLA, ABS, PETG, FLEX:** material presets for the selected heaters; the snowflake
+  (**Cooldown**) switches off.
+- **Nozzle** (beside it, with the installed size): opens the [nozzle choice](#nozzle). The
+  sliders switch the presets to + / − steps.
 - **Keypad:** type the target and confirm with the tick; **PID** starts a PID calibration of the
   heater at the typed temperature (not while printing).
 - The graph shows the last minutes of all heaters.
@@ -188,7 +191,8 @@ print, fine adjustments go through **Tuning → Z+ / Z−**.
 <p align="center"><img src="manual/nozzle.png" width="480" alt="Nozzle"></p>
 
 The Hemera takes swappable (Revo) nozzles. After changing one (**Service** on the home page moves
-the nozzle to the front), tap the installed size under **More → Nozzle**; the home page shows it
+the nozzle to the front), tap the installed size under **More → Nozzle** or on the nozzle button of the
+[Temperature](#temperature) page (a tap on the nozzle on the home page); the home page shows it
 below **Nozzle**. Klipper keeps it over restarts (`GENIUS_SET_NOZZLE DIAMETER=0.6` in the console
 or Mainsail does the same).
 
