@@ -13,6 +13,7 @@
 //   TFT -> host (prefixed "M118 P1 " so Marlin forwards it to USB while testing; raw path just strips it)
 //     FB:T x y p             touch (p: 1 down/move, 0 up), FB:PONG, FB:ERR, FB:A, FB:UOK, FB:UERR <why>
 #include "includes.h"
+#include "GPIO_Init.h"  // GPIO_InitSet, pin names PA0 ... (backlight probe)
 #include "FrameBuffer.h"
 
 #ifdef FB_MODE
