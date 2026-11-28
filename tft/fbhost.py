@@ -124,7 +124,7 @@ def stream(link, disp_name, fps):
     root = d.screen().root
     grab = lambda: np.frombuffer(root.get_image(0, 0, W, H, X.ZPixmap, 0xFFFFFFFF).data,
                                  dtype="<u2").reshape(H, W).copy()  # Xvfb depth 16 = RGB565
-    prev, down, painted = None, False, time.time()
+    prev, down, painted, light = None, False, time.time(), None
     while True:
         t0 = time.time()
         if t0 - painted > REPAINT_S:
@@ -143,6 +143,10 @@ def stream(link, disp_name, fps):
         for r in rects:
             send_rect(link, frame, *r)
         prev = frame.copy()
+        # KlipperScreen's screen saver is the only all-black picture: backlight off with it
+        if frame.any() != light:
+            light = bool(frame.any())
+            link.send("#L %d" % light)
 
         for s in link.pending + list(link.lines()):
             if s.startswith("T "):
@@ -156,7 +160,7 @@ def stream(link, disp_name, fps):
             elif s.startswith("ERR"):
                 prev = None  # corrupted line on the wire: repaint everything
             elif s.startswith("PONG"):
-                prev = None  # TFT (re)booted: it lost the picture
+                prev, light = None, None  # TFT (re)booted: it lost the picture and the backlight state
         link.pending = []
         time.sleep(max(0, 1.0 / fps - (time.time() - t0)))
 
