@@ -4,6 +4,13 @@ Changes collect under **Unreleased**; a version tag is set only for a stable rel
 
 ## Unreleased
 
+- Installed nozzle of the Hemera (swappable nozzles): More -> Nozzle on the touch screen or
+  `GENIUS_SET_NOZZLE DIAMETER=`, kept in `klippergenius_variables.cfg`, shown on the home page.
+  As on the J1, a print sliced for another nozzle (Cura header, PrusaSlicer / OrcaSlicer settings)
+  asks first, on the touch screen and in Mainsail (`SDCARD_PRINT_FILE` macro, `[respond]`).
+  Limits moved to the print menu only, so More keeps 12 tiles. `max_extrude_cross_section: 5` for
+  nozzles up to 1.0 mm.
+- Service dialog shows X 118 (the service position since the bed centre change).
 - Main board fan on FAN2 (P1.4) as `[controller_fan board_fan]`: on while motors or heaters are
   on, off 5 minutes after them.
 - `PAUSE` / `RESUME` macros (Mainsail asked for them): retract 1 mm, lift 10 mm, park at X 0 with

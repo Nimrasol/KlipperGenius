@@ -11,6 +11,8 @@ from gi.repository import Gtk, Pango
 
 from ks_includes.screen_panel import ScreenPanel
 
+from . import nozzle
+
 # heater, name, icon, target for ON (PLA)
 HEATERS = (("extruder", "Nozzle", "extruder", 200),
            ("heater_bed", "Bed", "bed", 60))
@@ -42,7 +44,7 @@ class Panel(ScreenPanel):
         # Service position: nozzle up and to the front for cleaning / nozzle change (macro in printer.cfg)
         service = self._gtk.Button("extruder", _("Service"), "color4", lines=1)
         service.connect("clicked", self._screen._confirm_send_action,
-                        _("Move the nozzle to the service position?") + "\n\nX 115  Y 0  Z 100",
+                        _("Move the nozzle to the service position?") + "\n\nX 118  Y 0  Z 100",
                         "printer.gcode.script", {"script": "SERVICE_POSITION"})
         motors = self._gtk.Button("motor-off", _("Motors"), "color2", lines=1)
         motors.connect("clicked", self._screen._confirm_send_action,
@@ -92,8 +94,8 @@ class Panel(ScreenPanel):
         size = self._gtk.img_scale * self.bts * 1.2
         box = Gtk.Box(spacing=self._gtk.font_size // 3)
         box.pack_start(self._gtk.Image(icon, size, size), False, False, 0)
-        box.pack_start(Gtk.Label(label=name, xalign=0, hexpand=True,
-                                 ellipsize=Pango.EllipsizeMode.END), True, True, 0)
+        label = Gtk.Label(label=name, xalign=0, hexpand=True, ellipsize=Pango.EllipsizeMode.END)
+        box.pack_start(label, True, True, 0)
         temps = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
         temp = Gtk.Label(label="-", xalign=1)
         target = Gtk.Label(xalign=1)
@@ -115,7 +117,8 @@ class Panel(ScreenPanel):
         unit = Gtk.Box(hexpand=True)
         unit.pack_start(tile, True, True, 0)
         unit.pack_start(power, False, False, 0)
-        self.rows[heater] = {"temp": temp, "target": target, "tile": tile, "power": power}
+        self.rows[heater] = {"temp": temp, "target": target, "tile": tile, "power": power,
+                             "name": label}
         return unit
 
     def _stat(self, heater, name):
@@ -137,6 +140,11 @@ class Panel(ScreenPanel):
         if self._printer is None:
             return
         heating = False
+        size = nozzle.installed(self._printer)  # the swappable nozzle below its name
+        if size is not None:
+            name = self.rows["extruder"]["name"]
+            name.set_ellipsize(Pango.EllipsizeMode.NONE)  # two lines, ellipsizing would join them
+            name.set_markup("%s\n<small>%g mm</small>" % (_("Nozzle"), size))
         for heater, w in self.rows.items():
             temp, target = self._stat(heater, "temperature"), self._stat(heater, "target")
             w["temp"].set_markup("<big>%.0f°C</big>" % temp)

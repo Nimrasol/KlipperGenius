@@ -1,7 +1,7 @@
 # KlipperScreen add-on for the Artillery Genius: J1-style home page in place of the main menu.
 #
 # This file may be distributed under the terms of the GNU GPLv3 license.
-from . import home, hostname, light
+from . import home, hostname, light, nozzle
 
 
 def init(screen):
@@ -14,6 +14,8 @@ def init(screen):
             return hostname
         if panel == "genius_light":  # case light and display timers, as on the J1
             return light
+        if panel == "genius_nozzle":  # installed nozzle (print check in klippergenius.py)
+            return nozzle
         module = load_panel(panel)
         if panel == "move":
             _swap_y(screen, module.Panel)
@@ -28,6 +30,7 @@ def init(screen):
     base.action_bar.remove(base.control["shutdown"])
 
     _fit_keypad(screen)
+    _subscribe_nozzle(screen)
     _order_menus(screen)
     screen.genius_case_light = light.CaseLight(screen)
     _hook_screensaver(screen)
@@ -56,9 +59,28 @@ def _more_button(screen):
 # Order of the More menu as on the Snapmaker J1 (printing, printer settings, tools, maintenance);
 # the J1-only entries are left out, entries not named here follow at the end (Z Offset, Bed Mesh)
 MENU_ORDER = {
-    ("__main", "more"): ("temperature", "extrude", "fine_tune", "limits", "fan", "genius_light",
-                         "genius_network", "settings", "macros", "console", "updater", "system"),
+    ("__main", "more"): ("temperature", "extrude", "genius_nozzle", "fine_tune", "limits", "fan",
+                         "genius_light", "genius_network", "settings", "macros", "console",
+                         "updater", "system"),
 }
+
+
+def _subscribe_nozzle(screen):
+    # KlipperScreen subscribes to a fixed list of Klipper objects: add the installed nozzle, and
+    # take its value from the answer (later changes come as status updates)
+    from ks_includes.MoonrakerApi import MoonrakerApi
+
+    def object_subscription(self, updates):
+        updates["objects"]["klippergenius"] = ["nozzle"]
+
+        def done(result, method, params, *args):
+            status = result.get("result", {}).get("status", {}) if isinstance(result, dict) else {}
+            if "klippergenius" in status and screen.printer is not None:
+                screen.printer.process_update({"klippergenius": status["klippergenius"]})
+
+        return self._ws.send_method("printer.objects.subscribe", updates, done)
+
+    MoonrakerApi.object_subscription = object_subscription
 
 
 def _hook_screensaver(screen):

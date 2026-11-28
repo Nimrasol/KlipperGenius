@@ -23,6 +23,7 @@ buttons and larger text for the small screen.
 - [Extrude](#extrude)
 - [Bed Mesh](#bed-mesh)
 - [Z Offset](#z-offset)
+- [Nozzle](#nozzle)
 - [More](#more)
   - [Tuning](#tuning)
   - [Limits](#limits)
@@ -179,8 +180,23 @@ Under **More → Z Offset**, with the nozzle at printing temperature and the axe
    below until the paper moves with a slight scratch.
 3. **Accept**; KlipperScreen asks to [save](#saving-calibrations).
 
-The value from Marlin (1.02 mm) is the start value; this printer measured 1.283 mm. During a print, fine adjustments go through
-**Tuning → Z+ / Z−**.
+The value from Marlin (1.02 mm) is the start value; this printer measured 1.283 mm. During a
+print, fine adjustments go through **Tuning → Z+ / Z−**.
+
+## Nozzle
+
+<p align="center"><img src="manual/nozzle.png" width="480" alt="Nozzle"></p>
+
+The Hemera takes swappable (Revo) nozzles. After changing one (**Service** on the home page moves
+the nozzle to the front), tap the installed size under **More → Nozzle**; the home page shows it
+below **Nozzle**. Klipper keeps it over restarts (`GENIUS_SET_NOZZLE DIAMETER=0.6` in the console
+or Mainsail does the same).
+
+As on the J1, a print sliced for another nozzle asks first: **Cancel** does not start it,
+**Continue Anyway** prints. The dialog appears on the touch screen and in Mainsail, whether the
+print was started there or from the slicer. The diameter comes from the file: Cura writes it in
+the header, PrusaSlicer and OrcaSlicer in their settings at the end; a file without it prints
+without asking.
 
 ## More
 
@@ -192,8 +208,8 @@ The gear in the action bar of the home page. The entries, in the order of the J1
 |---|---|
 | **Temp** | [Temperature](#temperature) |
 | **Extrude** | [Extrude](#extrude) |
+| **Nozzle** | [installed nozzle](#nozzle) |
 | **Tuning** | [speed, flow and Z offset while printing](#tuning) |
-| **Limits** | [velocity and acceleration limits](#limits) |
 | **Fan** | [part cooling fan, hotend fan](#fan) |
 | **Light** | [case light and display timers](#light) (also in the print menu) |
 | **Network** | [Wi-Fi and the network name](#network) (`genius.local`) |
@@ -216,8 +232,9 @@ during a print; a changed Z offset can be stored afterwards (KlipperScreen asks)
 
 <p align="center"><img src="manual/limits.png" width="480" alt="Limits"></p>
 
-Maximum acceleration, velocity, cruise ratio and square corner velocity for the current session;
-the reset buttons return to the values of the configuration.
+In the print menu (More has no room left for it). Maximum acceleration, velocity, cruise ratio
+and square corner velocity for the current session; the reset buttons return to the values of
+the configuration.
 
 ### Fan
 
