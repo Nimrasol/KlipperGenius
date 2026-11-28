@@ -161,8 +161,10 @@ for the current filament.
 <p align="center"><img src="manual/mesh.png" width="480" alt="Bed mesh"></p>
 
 **Mesh** on the home page. **Calibrate** probes 6 x 6 points with the BLTouch (home first, the bed
-at printing temperature) and shows the mesh; **Add profile** stores it under a name, and
-KlipperScreen asks to [save](#saving-calibrations). A stored profile is loaded with a tap on it.
+at printing temperature) and shows the mesh; it is the profile **default**, active right away and
+after every start of Klipper, so every print uses it (the slicer start code need not load it).
+KlipperScreen asks to [save](#saving-calibrations). **Add profile** stores another one under a name,
+loaded with a tap on it.
 
 ## Z Offset
 
@@ -175,7 +177,7 @@ Under **More → Z Offset**, with the nozzle at printing temperature and the axe
    below until the paper moves with a slight scratch.
 3. **Accept**; KlipperScreen asks to [save](#saving-calibrations).
 
-The value from Marlin (1.02 mm) is the start value. During a print, fine adjustments go through
+The value from Marlin (1.02 mm) is the start value; this printer measured 1.283 mm. During a print, fine adjustments go through
 **Tuning → Z+ / Z−**.
 
 ## More
@@ -279,8 +281,10 @@ Klipper and KlipperScreen.
 ## Saving calibrations
 
 KlipperScreen asks **Save configuration?** whenever a calibration (Z offset, PID, bed mesh
-profile) has a result to store; **Accept** writes it to `printer.cfg` and restarts Klipper. There
-is no separate save entry in the menu. Not while printing.
+profile) has a result to store; **Accept** writes it to `printer.cfg`. As on the J1, the Z offset
+and the bed mesh apply at once, without restarting Klipper: the axes stay homed and the heaters
+on (KlipperScreen's question still mentions a restart, Klipper's own wording). Other results, such
+as PID values, still restart Klipper. There is no separate save entry in the menu.
 
 ## Updates
 

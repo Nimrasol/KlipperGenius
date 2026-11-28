@@ -17,5 +17,7 @@ jobs:
         run: sh tft/test_decode.sh
       - name: baud divisor of the main board bridge
         run: sh firmware/klipper/test_divisor.sh
+      - name: SAVE_CONFIG without restart (which changes apply live)
+        run: python3 klippy/extras/klippergenius.py
       - name: version pins and touch screen firmware version
         run: python3 scripts/genius_versions.py --check

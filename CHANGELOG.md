@@ -4,6 +4,12 @@ Changes collect under **Unreleased**; a version tag is set only for a stable rel
 
 ## Unreleased
 
+- Save Config without restarting Klipper, as on the J1 (`klippy/extras/klippergenius.py`,
+  `[klippergenius]`): the probe Z offset and bed mesh profiles are written to printer.cfg and
+  applied at once, homing and heaters stay; other results (PID) still restart Klipper. Existing
+  installs: run install.sh again before restarting Klipper (it links the module).
+- The saved bed mesh (profile `default`) is active after every start of Klipper, so every print
+  uses it; Klipper itself no longer loads it.
 - Probe z_offset only in the SAVE_CONFIG block of printer.cfg (install.sh starts it with Marlin's 1.02):
   with it in genius.cfg Klipper refused SAVE_CONFIG after PROBE_CALIBRATE. Existing installs: add
   `#*# [bltouch]` / `#*# z_offset = ...` to the SAVE_CONFIG block of printer.cfg before updating.

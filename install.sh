@@ -32,6 +32,13 @@ exclude() {
     fi
 }
 
+# --- Klipper: host modules (SAVE_CONFIG without restart)
+for module in "$REPO_DIR"/klippy/extras/*.py; do
+    name="$(basename "$module")"
+    ln -sfn "$module" "$KLIPPER_DIR/klippy/extras/$name"
+    exclude "$KLIPPER_DIR" "klippy/extras/$name"
+done
+
 # --- Klipper: printer configuration, included from printer.cfg
 ln -sfn "$REPO_DIR/config" "$CONFIG_DIR/KlipperGenius"
 python3 - "$CONFIG_DIR/printer.cfg" <<'PY'
