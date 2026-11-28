@@ -4,6 +4,9 @@ Changes collect under **Unreleased**; a version tag is set only for a stable rel
 
 ## Unreleased
 
+- Touch screen backlight (PD12, found by testing the free pins): off with KlipperScreen's screen
+  saver, on with the next touch; touch screen firmware 3.
+
 - Case light on P1.19 (`[output_pin light]`, the switch is active low): `SET_PIN PIN=light VALUE=1` / `VALUE=0`.
 - Light page as on the J1 (More and the print menu): case light on/off, off after a time without
   touch with its own time while printing, back on with the next touch; the display's screen saver

@@ -233,8 +233,9 @@ As on the J1, for the switch on P1.19 (the light of the Genius is not dimmable):
 - **Off after (Printing)** — the same during a print, eg longer or **Never** to watch the print;
   **As without print** uses the time above.
 - The next touch, and a print that starts or ends, switch the light on again.
-- **Display** — the screen saver times of KlipperScreen without and during a print (the screen
-  turns black). With the same time for light and display both go dark at the same moment.
+- **Display** — the screen saver times of KlipperScreen without and during a print: the screen
+  goes dark, backlight off; a touch wakes it. With the same time for light and display both go
+  dark at the same moment.
 
 After a restart of Klipper the light is off.
 
