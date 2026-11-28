@@ -10,8 +10,8 @@ from gi.repository import Gtk, Pango
 
 from ks_includes.screen_panel import ScreenPanel
 
-SIZES = ("0.15", "0.25", "0.4", "0.6", "0.8", "1.0")  # E3D Revo nozzles, as shown
-COLUMNS = 3
+SIZES = ("0.25", "0.4", "0.6", "0.8")  # the Revo nozzles in use, as shown
+COLUMNS = 2
 
 
 def installed(printer):
