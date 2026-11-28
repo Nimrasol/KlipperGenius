@@ -85,7 +85,7 @@ Each heater has a tile with its colored stripe (orange nozzle, blue bed):
 | Button | Does |
 |---|---|
 | **Home All** | homes X, Y and Z (asks first) |
-| **Service** | moves the nozzle to the **service position**: X 115 (middle), Y 0 (bed to the back), Z 100 — for cleaning the nozzle or changing it. Homes first if needed; lifts Z before moving over the bed (asks first) |
+| **Service** | moves the nozzle to the **service position**: X 118 (middle), Y 0 (bed to the back), Z 100 — for cleaning the nozzle or changing it. Homes first if needed; lifts Z before moving over the bed (asks first) |
 | **Motors** | switches the motors off, the axes can be moved by hand (asks first) |
 | **Heaters** | switches nozzle and bed off at once |
 

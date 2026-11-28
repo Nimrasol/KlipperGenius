@@ -7,7 +7,8 @@ Changes collect under **Unreleased**; a version tag is set only for a stable rel
 - Probe z_offset only in the SAVE_CONFIG block of printer.cfg (install.sh starts it with Marlin's 1.02):
   with it in genius.cfg Klipper refused SAVE_CONFIG after PROBE_CALIBRATE. Existing installs: add
   `#*# [bltouch]` / `#*# z_offset = ...` to the SAVE_CONFIG block of printer.cfg before updating.
-- Bed mesh centred on the bed: probe X 40..190, Y 49..181 (was 49..220, 10..182).
+- Bed centre measured on the plate: 118/120 (was 115/115); home point, service position and bed mesh
+  centred on it, probe X 40..196, Y 59..181 (was 49..220, 10..182).
 - Z Offset page: Raise / Lower Nozzle with up / down arrows, as on the move page.
 - Touch screen backlight (PD14, the one free pin the bootloader sets as an output): off with KlipperScreen's screen
   saver, on with the next touch; touch screen firmware 4.
