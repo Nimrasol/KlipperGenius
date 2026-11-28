@@ -112,7 +112,9 @@ shows its details and starts it. Files come from the slicer: set up a printer ho
 Pi, port 7125; the slicer uploads and starts the print.
 
 While a print runs, KlipperScreen shows the print page with progress, temperatures, **Pause**,
-**Cancel** and **Tuning** (speed, flow, Z offset during the print).
+**Cancel** and **Tuning** (speed, flow, Z offset during the print). **Pause** retracts 1 mm,
+lifts the nozzle 10 mm and parks the head on the left with the bed at the front; **Resume** goes
+back to where the print stopped.
 
 ## Temperature
 
@@ -222,7 +224,8 @@ the reset buttons return to the values of the configuration.
 <p align="center"><img src="manual/fan.png" width="480" alt="Fan"></p>
 
 The part cooling fan (0–100 %, **Max**, off); the hotend fan runs by itself above 50 °C and is
-only shown.
+only shown. The main board fan (FAN2) runs by itself while the motors are powered or a heater is
+on, and 5 minutes after that.
 
 ### Light
 

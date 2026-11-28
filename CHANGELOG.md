@@ -4,6 +4,10 @@ Changes collect under **Unreleased**; a version tag is set only for a stable rel
 
 ## Unreleased
 
+- Main board fan on FAN2 (P1.4) as `[controller_fan board_fan]`: on while motors or heaters are
+  on, off 5 minutes after them.
+- `PAUSE` / `RESUME` macros (Mainsail asked for them): retract 1 mm, lift 10 mm, park at X 0 with
+  the bed at the front; back to the print position on resume.
 - Save Config without restarting Klipper, as on the J1 (`klippy/extras/klippergenius.py`,
   `[klippergenius]`): the probe Z offset and bed mesh profiles are written to printer.cfg and
   applied at once, homing and heaters stay; other results (PID) still restart Klipper. Existing
