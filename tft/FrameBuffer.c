@@ -9,6 +9,7 @@
 //     #UB size               begin firmware update (writes SD:MKSTFT28.tmp, EVO name on GD32)
 //     #UD<b64>.HH            firmware data chunk, answered "FB:A" (host waits, SD writes are slow)
 //     #UE crc32hex           finish: verify, rename to MKSTFT28.bin, reboot into MKS bootloader
+//     #X                     backlight pin probe (blocks ~2.5 min), answered "FB:PROBE DONE"
 //   TFT -> host (prefixed "M118 P1 " so Marlin forwards it to USB while testing; raw path just strips it)
 //     FB:T x y p             touch (p: 1 down/move, 0 up), FB:PONG, FB:ERR, FB:A, FB:UOK, FB:UERR <why>
 #include "includes.h"
@@ -20,7 +21,7 @@
   #define FB_BAUD 250000  // Marlin BAUDRATE_2; raised later for the Klipper USB->UART0 passthrough
 #endif
 
-#define FB_VERSION  "1"
+#define FB_VERSION  "2"
 #define FB_PORT     SERIAL_PORT
 #define FB_RX_SIZE  8192
 #define FB_LINE_MAX 1100
@@ -164,6 +165,51 @@ static void handleUpdate(const char * s)
   }
 }
 
+#ifndef GD32F3XX
+// The backlight of the Genius TFT has no known pin. Each free pin (not LCD bus PE0-15/PC8/PD13/
+// PB14/PD15, touch PC5/PC9-12, SPI flash and SD PA5-7/PB9/PD11/PB15, USART1-3, USB, SWD, buzzer
+// PA2, PS_ON/runout header PB0/PB1, SPI3 PB3-5) is driven low, then high, with its name on the
+// screen; the user reports the name shown when the backlight went dark.
+// shortcut: temporary test command, remove once the backlight pin is known
+static const struct { uint16_t pin; const char * name; } probePins[] = {
+  {PA0, "PA0"}, {PA1, "PA1"}, {PA3, "PA3"}, {PA4, "PA4"}, {PA8, "PA8"},
+  {PB6, "PB6"}, {PB7, "PB7"}, {PB8, "PB8"}, {PB10, "PB10"}, {PB11, "PB11"}, {PB12, "PB12"},
+  {PB13, "PB13"}, {PC0, "PC0"}, {PC1, "PC1"}, {PC2, "PC2"}, {PC3, "PC3"}, {PC4, "PC4"},
+  {PC6, "PC6"}, {PC7, "PC7"}, {PC13, "PC13"}, {PD0, "PD0"}, {PD1, "PD1"}, {PD2, "PD2"},
+  {PD3, "PD3"}, {PD4, "PD4"}, {PD7, "PD7"}, {PD10, "PD10"}, {PD12, "PD12"}, {PD14, "PD14"},
+};
+
+static void probeShow(const char * text)
+{
+  LCD_Init();  // a pin may have reset or disturbed the LCD controller
+  LCD_RefreshDirection(infoSettings.rotated_ui);
+  GUI_Clear(BLACK);
+  GUI_SetColor(WHITE);
+  GUI_DispStringInRect(0, 0, LCD_WIDTH, LCD_HEIGHT, (uint8_t *) text);
+}
+
+static void probeBacklight(void)
+{
+  char text[32];
+
+  for (uint8_t i = 0; i < COUNT(probePins); i++)
+  {
+    for (uint8_t level = 0; level < 2; level++)
+    {
+      snprintf(text, sizeof(text), "%u/%u  %s %s", i + 1, COUNT(probePins), probePins[i].name,
+               level ? "high" : "low");
+      probeShow(text);
+      GPIO_InitSet(probePins[i].pin, MGPIO_MODE_OUT_PP, 0);
+      GPIO_SetLevel(probePins[i].pin, level);
+      Delay_ms(2500);
+    }
+    GPIO_InitSet(probePins[i].pin, MGPIO_MODE_IPN, 0);  // back to the reset state
+  }
+  probeShow("probe done");
+  reply("PROBE DONE");
+}
+#endif
+
 static void handleLine(void)
 {
   line[lineLen] = 0;
@@ -175,6 +221,12 @@ static void handleLine(void)
     case 'P':
       reply("PONG " FB_VERSION);
       break;
+
+    #ifndef GD32F3XX
+      case 'X':
+        probeBacklight();
+        break;
+    #endif
 
     case 'W':
     {
