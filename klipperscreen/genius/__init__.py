@@ -1,7 +1,7 @@
 # KlipperScreen add-on for the Artillery Genius: J1-style home page in place of the main menu.
 #
 # This file may be distributed under the terms of the GNU GPLv3 license.
-from . import home, hostname
+from . import home, hostname, light
 
 
 def init(screen):
@@ -12,6 +12,8 @@ def init(screen):
             return home
         if panel == "genius_hostname":  # More -> Network -> Network Name, as on the J1
             return hostname
+        if panel == "genius_light":  # case light and display timers, as on the J1
+            return light
         module = load_panel(panel)
         if panel == "move":
             _swap_y(screen, module.Panel)
@@ -25,6 +27,8 @@ def init(screen):
 
     _fit_keypad(screen)
     _order_menus(screen)
+    screen.genius_case_light = light.CaseLight(screen)
+    _hook_screensaver(screen)
     _more_button(screen)
 
 
@@ -50,9 +54,24 @@ def _more_button(screen):
 # Order of the More menu as on the Snapmaker J1 (printing, printer settings, tools, maintenance);
 # the J1-only entries are left out, entries not named here follow at the end (Z Offset, Bed Mesh)
 MENU_ORDER = {
-    ("__main", "more"): ("temperature", "extrude", "fine_tune", "limits", "fan",
+    ("__main", "more"): ("temperature", "extrude", "fine_tune", "limits", "fan", "genius_light",
                          "genius_network", "settings", "macros", "console", "updater", "system"),
 }
+
+
+def _hook_screensaver(screen):
+    # The case light goes off with the display when both have the same time (one timer, so they
+    # go dark together)
+    from ks_includes.widgets.screensaver import ScreenSaver
+    show = ScreenSaver.show
+
+    def _show(self, *args):
+        result = show(self, *args)
+        if self.is_showing:
+            screen.genius_case_light.screen_blanked()
+        return result
+
+    ScreenSaver.show = _show
 
 
 def _order_menus(screen):
