@@ -17,6 +17,8 @@ NOZZLE_VARIABLE = "genius_nozzle"
 NOZZLE_DEFAULT = 0.4
 NOZZLE_TOLERANCE = 0.01
 VIBRATION_VARIABLE = "genius_shaper_freq_%s"  # x / y; unset or 0: input shaping off
+LIGHT_PIN = "output_pin light"
+LIGHT_VARIABLE = "genius_case_light"
 FILE_HEADER_LIMIT = 512 * 1024
 FILE_TAIL_SIZE = 128 * 1024
 
@@ -90,6 +92,10 @@ class KlipperGenius:
                                desc=self.cmd_GENIUS_CHECK_NOZZLE_help)
         gcode.register_command("GENIUS_SET_VIBRATION_FREQ", self.cmd_GENIUS_SET_VIBRATION_FREQ,
                                desc=self.cmd_GENIUS_SET_VIBRATION_FREQ_help)
+        # Case light from the touch screen: not through the G-code queue, where SET_PIN waits
+        # behind a print's heat-up (M109 / M190) or a long move; the state is kept over restarts
+        self.printer.lookup_object("webhooks").register_endpoint(
+            "klippergenius/case_light", self._handle_case_light)
         gcode.register_command("GENIUS_APPLY_VIBRATION_FREQ",
                                self.cmd_GENIUS_APPLY_VIBRATION_FREQ,
                                desc=self.cmd_GENIUS_APPLY_VIBRATION_FREQ_help)
@@ -97,6 +103,20 @@ class KlipperGenius:
     def get_status(self, eventtime):
         return {"nozzle": self.nozzle, "nozzle_check": self.nozzle_check,
                 "vibration": self.vibration}
+
+    def _set_case_light(self, on):
+        light = self.printer.lookup_object(LIGHT_PIN, None)
+        if light is not None:
+            light.gcrq.send_async_request(1. if on else 0.)
+
+    def _handle_case_light(self, web_request):
+        on = bool(web_request.get_int("value"))
+        self._set_case_light(on)
+        # kept for the next start; SAVE_VARIABLE may wait in the queue, the light does not
+        self.printer.get_reactor().register_callback(
+            lambda e: self.printer.lookup_object("gcode").run_script(
+                "SAVE_VARIABLE VARIABLE=%s VALUE=%d" % (LIGHT_VARIABLE, on)))
+        web_request.send({"value": int(on)})
 
     cmd_GENIUS_SET_VIBRATION_FREQ_help = (
         "Keep the input shaper frequency picked from the vibration test: AXIS=X|Y FREQ= (0: off)")
@@ -151,6 +171,8 @@ class KlipperGenius:
         variables = self.printer.lookup_object("save_variables").allVariables
         self.nozzle = float(variables.get(NOZZLE_VARIABLE, NOZZLE_DEFAULT))
         self.vibration = {a: float(variables.get(VIBRATION_VARIABLE % a, 0.)) for a in "xy"}
+        if variables.get(LIGHT_VARIABLE):
+            self._set_case_light(True)  # on as before the restart (output_pin starts with 0)
         # the config keeps the shaper off (freq 0); the kept frequencies apply from startup
         reactor = self.printer.get_reactor()
         reactor.register_callback(lambda e: self.printer.lookup_object("gcode").run_script(

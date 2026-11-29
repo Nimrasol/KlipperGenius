@@ -93,8 +93,9 @@ class CaseLight:
             self._send()
             self._notify()
 
-        script = "SET_PIN PIN=%s VALUE=%d" % (CASE_LIGHT, on)
-        if not self.screen._ws.api.gcode_script(script, done):
+        # klippergenius endpoint, not SET_PIN: that waits behind a print's heat-up or long moves
+        if not self.screen._ws.send_method("printer.klippergenius.case_light",
+                                           {"value": int(on)}, done):
             GLib.timeout_add_seconds(RETRY_DELAY, self._send)
         return False
 
