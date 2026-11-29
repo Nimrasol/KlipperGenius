@@ -20,12 +20,14 @@ Changes collect under **Unreleased**; a version tag is set only for a stable rel
 - Touch correction in the stream host (`TOUCH_CAL` in tft/fbhost.py), fitted to 54 taps on nine
   crosses: the TFT's own calibration put taps up to 28 px inside on the right and bottom, so
   buttons at the edge were hard to hit; mean error 14.8 -> 8 px.
-- Vibration compensation as on the J1 (no accelerometer): `[input_shaper]` (ei, damping 0.1, off
-  until measured), a test print with the model of the J1 test ("D" with notches, vase, 50 mm/s,
-  1000 mm/s^2; a first square at 100 mm/s and 2000 mm/s^2 rattled) in six bands from 25 to 75 Hz
-  (`gcodes/genius_vibration_test.gcode`
+- Vibration compensation after Klipper's guide (Resonance_Compensation, no accelerometer):
+  `[input_shaper]` with MZV, off until measured; the test is Klipper's ringing tower
+  (`scripts/ringing_tower.stl`) as a vase at 80 mm/s with TUNING_TOWER raising the acceleration
+  from 1500 by 500 every 5 mm, compensation and pressure advance off; on the touch screen N
+  ripples and their length D per axis give 80 * N / D (first tries, a square with frequency
+  bands and the J1 model, are replaced) (`gcodes/genius_vibration_test.gcode`
   from `scripts/genius_vibration_test.py`, linked into the file list by install.sh), and More ->
-  Calibrate -> Vibration to pick the band for X and Y (`GENIUS_SET_VIBRATION_FREQ`, kept in
+  Calibrate -> Vibration to keep the frequency of X and Y (`GENIUS_SET_VIBRATION_FREQ`, kept in
   `klippergenius_variables.cfg`, applied at startup). Calibrate holds Z Offset too;
   KlipperScreen's accelerometer Input Shaper page is hidden. CANCEL_PRINT restores the kept
   frequencies after a cancelled test.

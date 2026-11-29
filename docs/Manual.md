@@ -208,21 +208,24 @@ without asking.
 
 <p align="center"><img src="manual/vibration.png" width="480" alt="Vibration compensation"></p>
 
-Input shaping against the ripples (ringing) behind corners and edges, found as on the J1 with
-its test print, without an accelerometer. Under **More → Calibrate → Vibration**:
+Input shaping against the ripples (ringing) behind corners and edges, measured as in Klipper's
+guide [Resonance Compensation](https://www.klipper3d.org/Resonance_Compensation.html), without an
+accelerometer. Under **More → Calibrate → Vibration**:
 
-1. **Print test** (PLA, 210 / 60 °C, about 20 minutes): the model of the J1 test, a "D" of
-   60 x 40 mm, round on the left, straight walls with notches, 48 mm high, printed as a vase at
-   50 mm/s and 1000 mm/s² like on the J1. Above the first 2 mm come six bands of 7.8 mm,
-   separated by a fine line; from the bottom each band is printed with another frequency:
-   1 = 25 Hz, 2 = 35, 3 = 45, 4 = 55, 5 = 65, 6 = 75 Hz.
-2. Look at the walls in a flat light, just behind the deep notches. **X**: the front wall,
-   **Y**: the right wall (the bed carries Y, its band is often a lower one).
-3. Tap for **X** and for **Y** the band with the least ripples. If two look equally good, either.
+1. **Print test** (PLA, 210 / 60 °C, about 35 minutes): Klipper's ringing tower, 120 x 120 mm,
+   60 mm high, as a vase with the outer wall at 80 mm/s, compensation and pressure advance off.
+   Every 5 mm the acceleration rises by 500 mm/s², from 1500 at the bottom. **Cancel** when the
+   printer rattles or skips steps: the lower bands are enough to measure.
+2. On the X side and on the Y side (marked on the back of the model), in the lower bands: count
+   N ripples behind a notch (skip the first one or two) and measure their length D in mm, for
+   example with a caliper.
+3. For each axis tap **N** until it shows your count, **D** to type the length; the button on
+   the right shows the frequency 80 · N / D, a tap on it keeps it (blue: the kept value).
 
-The chosen frequencies apply at once and are kept (`GENIUS_SET_VIBRATION_FREQ AXIS=X FREQ=45`
-does the same; `FREQ=0` switches an axis off). Until then the compensation is off. The test file
-is `genius_vibration_test.gcode` in the file list.
+The shaper is MZV, as the guide recommends. The frequencies apply at once and are kept
+(`GENIUS_SET_VIBRATION_FREQ AXIS=X FREQ=45` does the same; `FREQ=0` switches an axis off). Until
+then the compensation is off. The test file is `genius_vibration_test.gcode` in the file list.
+After changing the compensation, measure pressure advance again.
 
 ## Pressure advance
 

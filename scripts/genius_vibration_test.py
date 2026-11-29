@@ -1,54 +1,67 @@
 #!/usr/bin/env python3
-"""Vibration compensation test print of the Genius: the model of the Snapmaker J1 test (a "D", round
-on the left, straight walls with notches, printed as a vase at 50 mm/s and 1000 mm/s^2), here in
-six bands with another input shaper frequency each. On the finished print the band with the least
-ripples behind the notches gives the frequency of each axis (GENIUS_SET_VIBRATION_FREQ, touch
-screen: More -> Calibrate -> Vibration).
+"""Vibration compensation test of the Genius after Klipper's guide
+(https://www.klipper3d.org/Resonance_Compensation.html): Klipper's ringing tower
+(scripts/ringing_tower.stl, from klipper/docs/prints, GPLv3) as a vase, 0.2 mm layers, outer wall
+at SPEED, input shaping and pressure advance off, the acceleration rising by 500 mm/s^2 every
+5 mm from 1500 (TUNING_TOWER). On the print: N ripples over D mm behind the notches on the X and
+on the Y side give the frequency SPEED * N / D (touch screen: More -> Calibrate -> Vibration).
 
   genius_vibration_test.py            write gcodes/genius_vibration_test.gcode
   genius_vibration_test.py --check    fail if that file is not what this script writes
 """
 import math
 import os
+import re
 import sys
 
-FREQS = (25, 35, 45, 55, 65, 75)  # bottom to top (Hz); the bed carries Y, so the low ones too
-# One loop of the J1 model (snapmaker_vibration_test.gcode of the J1 firmware, centre 150 / 100):
-# the deep notch in the front wall marks X, the one in the right wall Y
-J1_LOOP = (
-    (124.002, 88.377), (124.763, 87.395), (125.585, 86.463), (126.463, 85.585), (127.395, 84.763),
-    (128.377, 84.002), (129.404, 83.304), (130.473, 82.671), (131.58, 82.107), (132.72, 81.614),
-    (133.889, 81.193), (135.082, 80.846), (136.295, 80.575), (137.522, 80.381), (138.758, 80.264),
-    (140.004, 80.225), (159.475, 80.225), (159.475, 84.905), (160.525, 84.905), (160.525, 80.225),
-    (169.683, 80.225), (169.683, 80.525), (170.617, 80.525), (170.617, 80.225), (179.775, 80.225),
-    (179.775, 99.475), (175.095, 99.475), (175.095, 100.525), (179.775, 100.525),
-    (179.775, 109.405), (179.475, 109.405), (179.475, 110.895), (179.775, 110.895),
-    (179.775, 119.775), (140.004, 119.775), (138.758, 119.736), (137.522, 119.619),
-    (136.295, 119.425), (135.082, 119.154), (133.889, 118.807), (132.72, 118.386),
-    (131.58, 117.893), (130.473, 117.329), (129.404, 116.696), (128.377, 115.998),
-    (127.395, 115.237), (126.463, 114.415), (125.585, 113.537), (124.763, 112.605),
-    (124.002, 111.623), (123.304, 110.596), (122.671, 109.527), (122.107, 108.42),
-    (121.614, 107.28), (121.193, 106.111), (120.846, 104.918), (120.575, 103.705),
-    (120.381, 102.478), (120.264, 101.242), (120.225, 100.0), (120.264, 98.758),
-    (120.381, 97.522), (120.575, 96.295), (120.846, 95.082), (121.193, 93.889), (121.614, 92.72),
-    (122.107, 91.58), (122.671, 90.473), (123.304, 89.404), (123.738, 88.765))
-J1_CENTER = (150, 100)
-CENTER = (118, 120)            # bed centre (measured on the plate)
-BASE = 1.8                     # mm without compensation at the bottom, then the bands
-BAND = 7.8                     # mm per frequency (J1: 9.8 for four)
-LAYER, FIRST = 0.2, 0.28       # mm, as the J1 test
+HERE = os.path.dirname(os.path.abspath(__file__))
+STL = os.path.join(HERE, "ringing_tower.stl")
+PATH = os.path.join(HERE, "..", "gcodes", "genius_vibration_test.gcode")
+CENTER = (118, 120)            # bed centre (measured on the plate); the model is 120 x 120 mm
+SPEED = 80                     # mm/s outer wall (guide: about 80-100); the touch screen uses it too
+LAYER, FIRST = 0.2, 0.2        # mm
 WIDTH = 0.45
-SPEED, FIRST_SPEED = 50, 30    # mm/s: the J1 file runs at 100 mm/s with M220 S50
-ACCEL = 1000                   # mm/s^2, as the J1 test (M204 S1000)
-GROOVE = 0.97                  # scale of the first loop of a band: a fine line between the bands
+FIRST_SPEED = 25
+TOWER = "TUNING_TOWER COMMAND=SET_VELOCITY_LIMIT PARAMETER=ACCEL START=1500 STEP_DELTA=500 STEP_HEIGHT=5"
 FILAMENT_AREA = math.pi * 1.75 ** 2 / 4
-PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "gcodes",
-                    "genius_vibration_test.gcode")
 
 
-def loop(scale=1.):
-    return [(CENTER[0] + (x - J1_CENTER[0]) * scale, CENTER[1] + (y - J1_CENTER[1]) * scale)
-            for x, y in J1_LOOP]
+def triangles():
+    with open(STL) as f:
+        v = [tuple(map(float, m)) for m in re.findall(r"vertex\s+(\S+)\s+(\S+)\s+(\S+)", f.read())]
+    return [v[i:i + 3] for i in range(0, len(v), 3)]
+
+
+def section(tris, z):
+    # Outline of the model at height z (never at a vertex height: z is a layer middle), counter
+    # clockwise, starting at the point nearest the front left corner
+    segs = []
+    for tri in tris:
+        pts = []
+        for a, b in ((tri[0], tri[1]), (tri[1], tri[2]), (tri[2], tri[0])):
+            if (a[2] < z) != (b[2] < z):
+                s = (z - a[2]) / (b[2] - a[2])
+                pts.append((round(a[0] + s * (b[0] - a[0]), 4), round(a[1] + s * (b[1] - a[1]), 4)))
+        if len(pts) == 2 and pts[0] != pts[1]:
+            segs.append(pts)
+    nexts = {}
+    for a, b in segs:
+        nexts.setdefault(a, []).append(b)
+        nexts.setdefault(b, []).append(a)
+    start = min(nexts, key=lambda p: p[0] + p[1])
+    loop, prev = [start], None
+    while True:
+        cur = loop[-1]
+        cand = [p for p in nexts[cur] if p != prev]
+        if not cand or cand[0] == start:
+            break
+        prev = cur
+        loop.append(cand[0])
+    assert len(loop) == len(segs), "outline at z=%.2f is not one closed loop" % z
+    area = sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(loop, loop[1:] + loop[:1]))
+    if area < 0:
+        loop = loop[:1] + loop[:0:-1]
+    return [(x - 60 + CENTER[0], y - 60 + CENTER[1]) for x, y in loop]
 
 
 def moves(points, z0, z1, height, speed):
@@ -65,58 +78,46 @@ def moves(points, z0, z1, height, speed):
 
 
 def gcode():
-    top = BASE + len(FREQS) * BAND
+    tris = triangles()
+    top = max(v[2] for t in tris for v in t)
     out = [
-        "; Genius vibration compensation test (scripts/genius_vibration_test.py): the model of the",
-        "; Snapmaker J1 test, PLA 210/60, vase, %d mm/s, %d mm/s^2" % (SPEED, ACCEL),
-        "; bands bottom to top: %s Hz, %.1f mm each above %.1f mm, separated by a fine line"
-        % (", ".join(str(f) for f in FREQS), BAND, BASE),
-        "; X: ripples on the front wall (deep notch), Y: on the right wall (deep notch)",
+        "; Genius vibration compensation test after klipper3d.org/Resonance_Compensation.html:",
+        "; ringing_tower.stl as a vase, outer wall %d mm/s, acceleration 1500 + 500 every 5 mm" % SPEED,
+        "; frequency = %d * N / D (N ripples over D mm behind the notches, X / Y side)" % SPEED,
+        "; cancel when the printer rattles or skips: the lower bands are enough to measure",
         "M140 S60", "M104 S150", "G28", "M190 S60", "M109 S210",
         "G90", "M83", "G92 E0",
+        "SET_VELOCITY_LIMIT SQUARE_CORNER_VELOCITY=5 MINIMUM_CRUISE_RATIO=0",
+        "SET_PRESSURE_ADVANCE ADVANCE=0",
         "SET_INPUT_SHAPER SHAPER_FREQ_X=0 SHAPER_FREQ_Y=0",
-        "SET_VELOCITY_LIMIT ACCEL=%d" % ACCEL,
         "; purge line at the front",
         "G1 X20 Y20 Z0.3 F6000", "G1 X100 Y20 E%.4f F1200" % (80 * WIDTH * 0.3 / FILAMENT_AREA * 1.5),
         "G1 Z1 F600",
+        TOWER,
     ]
-    first = loop()
-    # first layer: a skirt of 3 loops (scaled outwards, as the J1 test), then the wall, flat
-    for scale in (1.15, 1.1, 1.05, 1.):
-        pts = loop(scale)
-        out += ["G1 X%.3f Y%.3f Z%.2f F6000" % (pts[0] + (FIRST,))]
-        out += moves(pts, FIRST, FIRST, FIRST, FIRST_SPEED)
+    first = section(tris, FIRST / 2)
+    out += ["G1 X%.3f Y%.3f F6000" % first[0], "G1 Z%.2f F600" % FIRST]
+    out += moves(first, FIRST, FIRST, FIRST, FIRST_SPEED)
     out.append("M106 S255")
-    # the vase: Z rises along every loop; a band starts with a slightly smaller loop
-    z, band = FIRST, -1
+    z = FIRST
     while z + LAYER <= top + 1e-6:
-        new_band = int((z - BASE) // BAND) if z >= BASE else -1
-        scale = 1.
-        if new_band != band and new_band < len(FREQS):
-            band = new_band
-            out += ["SET_INPUT_SHAPER SHAPER_FREQ_X=%d SHAPER_FREQ_Y=%d" % ((FREQS[band],) * 2),
-                    "M117 Band %d: %d Hz" % (band + 1, FREQS[band])]
-            scale = GROOVE
-        out += moves(loop(scale) if scale != 1. else first, z, z + LAYER, LAYER, SPEED)
+        out += moves(section(tris, z + LAYER / 2), z, z + LAYER, LAYER, SPEED)
         z += LAYER
     out += ["G1 E-2 F2400", "G91", "G1 Z10 F600", "G90", "G1 X0 Y230 F3000",
-            "M104 S0", "M140 S0", "M107", "M117",
-            "_GENIUS_RESET_LIMITS",
-            "GENIUS_APPLY_VIBRATION_FREQ  ; back to the chosen frequencies"]
+            "M104 S0", "M140 S0", "M107",
+            "_GENIUS_RESET_LIMITS           ; acceleration and pressure advance of the configuration",
+            "GENIUS_APPLY_VIBRATION_FREQ    ; back to the kept frequencies"]
     return "\n".join(out) + "\n"
 
 
 if __name__ == "__main__":
     data = gcode()
-    assert data.count("SET_INPUT_SHAPER SHAPER_FREQ_X=") == len(FREQS) + 1
     assert "E-" not in data.replace("G1 E-2", "")  # extrusion only forwards
-    xs = [p[0] for p in loop(1.15)]
-    ys = [p[1] for p in loop(1.15)]
-    assert 0 < min(xs) and max(xs) < 230 and 0 < min(ys) and max(ys) < 230
-    # the touch screen offers the same bands
-    panel = open(os.path.join(os.path.dirname(PATH), "..", "klipperscreen", "genius",
-                              "vibration.py")).read()
-    assert "FREQS = %s " % (FREQS,) in panel, "FREQS differ from klipperscreen/genius/vibration.py"
+    xy = [tuple(map(float, m)) for m in re.findall(r"G1 X([0-9.]+) Y([0-9.]+) Z", data)]
+    assert all(5 < x < 225 and 5 < y < 225 for x, y in xy), "the model leaves the bed"
+    # the touch screen computes the frequency with the same wall speed
+    with open(os.path.join(HERE, "..", "klipperscreen", "genius", "vibration.py")) as f:
+        assert "SPEED = %d " % SPEED in f.read(), "SPEED differs from klipperscreen/genius/vibration.py"
     if "--check" in sys.argv:
         with open(PATH, newline="") as f:
             if f.read() != data:
