@@ -230,14 +230,15 @@ class KlipperGenius:
         kin = toolhead.get_kinematics()
         kin.rails[2].position_endstop = z_offset
         # Z homed with the old offset: shift the position so it matches the new one, as if homed
-        # again; during a print the print keeps its Z until the next homing
-        printing = self.printer.lookup_object("print_stats").get_status(0)["state"] in (
-            "printing", "paused")
-        if "z" in kin.get_status(0)["homed_axes"] and not printing:
+        # again, and drop the G-code Z offset as Klipper's restart did. After Z_OFFSET_APPLY_PROBE
+        # (Save Z of a babystep) the new offset holds that babystep: kept, it would count twice
+        # on the next print. Shift and reset cancel out, so a running print keeps its height.
+        if "z" in kin.get_status(0)["homed_axes"]:
             toolhead.get_last_move_time()
             pos = toolhead.get_position()
             pos[2] += z_offset - old
             toolhead.set_position(pos)
+        self.printer.lookup_object("gcode").run_script_from_command("SET_GCODE_OFFSET Z=0 MOVE=0")
         logging.info("klippergenius: z_offset %.3f -> %.3f applied", old, z_offset)
 
 

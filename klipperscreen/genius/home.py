@@ -44,7 +44,7 @@ class Panel(ScreenPanel):
         # Service position: nozzle up and to the front for cleaning / nozzle change (macro in printer.cfg)
         service = self._gtk.Button("extruder", _("Service"), "color4", lines=1)
         service.connect("clicked", self._screen._confirm_send_action,
-                        _("Move the nozzle to the service position?") + "\n\nX 118  Y 0  Z 100",
+                        _("Move the nozzle to the service position?"),
                         "printer.gcode.script", {"script": "SERVICE_POSITION"})
         motors = self._gtk.Button("motor-off", _("Motors"), "color2", lines=1)
         motors.connect("clicked", self._screen._confirm_send_action,

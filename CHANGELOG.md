@@ -4,6 +4,13 @@ Changes collect under **Unreleased**; a version tag is set only for a stable rel
 
 ## Unreleased
 
+- Save Z of a babystep (Z_OFFSET_APPLY_PROBE + SAVE_CONFIG without restart) counted twice on the
+  next print: the G-code Z offset stayed. It is reset now as a restart did, with the position
+  shifted, so a running print keeps its height.
+- A cancelled vibration test left the acceleration at 1000: CANCEL_PRINT and the end of the test
+  restore the configured limits (`_GENIUS_RESET_LIMITS`).
+- Service dialog without coordinates (they drifted from the macro once); vibration bands checked
+  against the touch screen list; case light self-check (`klipperscreen/test_light.py`) in CI.
 - Case light switches at once, also while a print heats up: the touch screen sets it through a
   klippergenius endpoint instead of SET_PIN, which waited behind M109 / M190 and long moves (the
   switch seemed not to stay). The Case Light switch is now the choice, kept over Klipper restarts

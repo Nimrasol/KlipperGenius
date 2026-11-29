@@ -101,7 +101,7 @@ def gcode():
         z += LAYER
     out += ["G1 E-2 F2400", "G91", "G1 Z10 F600", "G90", "G1 X0 Y230 F3000",
             "M104 S0", "M140 S0", "M107", "M117",
-            "SET_VELOCITY_LIMIT ACCEL=2000",
+            "_GENIUS_RESET_LIMITS",
             "GENIUS_APPLY_VIBRATION_FREQ  ; back to the chosen frequencies"]
     return "\n".join(out) + "\n"
 
@@ -113,6 +113,10 @@ if __name__ == "__main__":
     xs = [p[0] for p in loop(1.15)]
     ys = [p[1] for p in loop(1.15)]
     assert 0 < min(xs) and max(xs) < 230 and 0 < min(ys) and max(ys) < 230
+    # the touch screen offers the same bands
+    panel = open(os.path.join(os.path.dirname(PATH), "..", "klipperscreen", "genius",
+                              "vibration.py")).read()
+    assert "FREQS = %s " % (FREQS,) in panel, "FREQS differ from klipperscreen/genius/vibration.py"
     if "--check" in sys.argv:
         with open(PATH, newline="") as f:
             if f.read() != data:

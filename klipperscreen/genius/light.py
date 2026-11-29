@@ -69,9 +69,6 @@ class CaseLight:
             return self.queue[-1][0]
         return float(self.screen.printer.get_pin_value(PIN)) > .5
 
-    def busy(self):
-        return bool(self.queue)
-
     def switch(self, on):
         self._set(on, keep=True)
         self.activity()
