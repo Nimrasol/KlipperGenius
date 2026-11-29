@@ -280,16 +280,16 @@ on, and 5 minutes after that.
 
 As on the J1, for the switch on P1.19 (the light of the Genius is not dimmable):
 
-- **Case Light** switches it on and off (in the console: `SET_PIN PIN=light VALUE=1` / `VALUE=0`).
+- **Case Light** is your choice and stays where you set it, also over restarts of Klipper. The
+  timers only darken the light for a while; with the switch off it stays off.
 - **Off after** — time without touch before the light goes off; **Never** keeps it on.
 - **Off after (Printing)** — the same during a print, eg longer or **Never** to watch the print;
   **As without print** uses the time above.
-- The next touch, and a print that starts or ends, switch the light on again.
+- The next touch, and a print that starts or ends, bring the light back while the switch is on.
 - **Display** — the screen saver times of KlipperScreen without and during a print: the screen
   goes dark, backlight off; a touch wakes it. With the same time for light and display both go
   dark at the same moment.
 
-After a restart of Klipper the light is off.
 
 ### Screen
 

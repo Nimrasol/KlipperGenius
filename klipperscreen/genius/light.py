@@ -35,13 +35,13 @@ RETRY_DELAY = 2
 
 
 class CaseLight:
-    # Switches the case light, repeating the command until Klipper takes it, and switches it
-    # off after the time without touch (back on with the next touch)
+    # The switch is the choice and stays where it was set (Klipper keeps it over restarts); the
+    # timer only darkens the light for a while: the next touch, or a print that starts or ends,
+    # brings it back as long as the switch is on. Commands are repeated until Klipper takes them.
     def __init__(self, screen):
         self.screen = screen
-        self.pending = None
+        self.queue = []  # (on, keep): keep = the choice of the switch, else the timer
         self.sending = False
-        self.timed_off = False  # switched off by the timer, comes back on touch
         self.off_timer = None
         self.listener = None
         self.printing = False
@@ -57,45 +57,50 @@ class CaseLight:
         return printer is not None and PIN in printer.get_output_pins()
 
     def is_on(self):
-        if self.pending is not None:
-            return self.pending
+        # The choice (shown by the switch), the latest one not yet taken by Klipper first
+        for on, keep in reversed(self.queue):
+            if keep:
+                return on
+        wanted = self.screen.printer.get_stat("klippergenius", "case_light")
+        return self._lit() if wanted is None else bool(wanted)  # without klippergenius: the pin
+
+    def _lit(self):
+        if self.queue:
+            return self.queue[-1][0]
         return float(self.screen.printer.get_pin_value(PIN)) > .5
 
     def busy(self):
-        return self.pending is not None
+        return bool(self.queue)
 
     def switch(self, on):
-        # Switched on the screen: no longer off by the timer
-        self.timed_off = False
-        self._set(on)
+        self._set(on, keep=True)
         self.activity()
 
-    def _set(self, on):
-        self.pending = on
+    def _set(self, on, keep=False):
+        self.queue.append((on, keep))
         self._notify()
         if not self.sending:
             self._send()
 
     def _send(self):
-        if self.pending is None:
+        if not self.queue:
             self.sending = False
             return False
         self.sending = True
-        on = self.pending
+        on, keep = self.queue[0]
 
         def done(result, method, params, *args):
             if not isinstance(result, dict) or "error" in result:
                 logging.info("Case light not set yet: %s", result)
                 GLib.timeout_add_seconds(RETRY_DELAY, self._send)
                 return
-            if self.pending == on:
-                self.pending = None
+            self.queue.pop(0)
             self._send()
             self._notify()
 
         # klippergenius endpoint, not SET_PIN: that waits behind a print's heat-up or long moves
         if not self.screen._ws.send_method("printer.klippergenius.case_light",
-                                           {"value": int(on)}, done):
+                                           {"value": int(on), "keep": int(keep)}, done):
             GLib.timeout_add_seconds(RETRY_DELAY, self._send)
         return False
 
@@ -123,14 +128,12 @@ class CaseLight:
         return True
 
     def activity(self):
-        # Back on if the timer switched it off, the time starts again
+        # Light on again if the switch is on (dark after the timer or a restart), time anew
         if self.off_timer is not None:
             GLib.source_remove(self.off_timer)
             self.off_timer = None
-        if self.timed_off:
-            self.timed_off = False
-            if self.available() and not self.is_on():  # unless switched elsewhere meanwhile
-                self._set(True)
+        if self.available() and self.is_on() and not self._lit():
+            self._set(True)
         delay = self._off_delay()
         if delay and not self._synced(delay):
             self.off_timer = GLib.timeout_add_seconds(delay * 60, self._timed_off)
@@ -145,9 +148,9 @@ class CaseLight:
             self._timed_off()
 
     def _timed_off(self):
+        # Only the light goes dark, the switch stays on
         self.off_timer = None
-        if self.available() and self.is_on():
-            self.timed_off = True
+        if self.available() and self._lit():
             self._set(False)
         return False
 
@@ -247,5 +250,5 @@ class Panel(ScreenPanel):
         self.light.listener = None
 
     def process_update(self, action, data):
-        if action == "notify_status_update" and PIN in data:
+        if action == "notify_status_update" and (PIN in data or "klippergenius" in data):
             self._show()

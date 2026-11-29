@@ -82,7 +82,7 @@ def _subscribe_nozzle(screen):
     from ks_includes.MoonrakerApi import MoonrakerApi
 
     def object_subscription(self, updates):
-        updates["objects"]["klippergenius"] = ["nozzle", "vibration"]
+        updates["objects"]["klippergenius"] = ["nozzle", "vibration", "case_light"]
 
         def done(result, method, params, *args):
             status = result.get("result", {}).get("status", {}) if isinstance(result, dict) else {}

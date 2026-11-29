@@ -6,7 +6,10 @@ Changes collect under **Unreleased**; a version tag is set only for a stable rel
 
 - Case light switches at once, also while a print heats up: the touch screen sets it through a
   klippergenius endpoint instead of SET_PIN, which waited behind M109 / M190 and long moves (the
-  switch seemed not to stay). The light state is kept over Klipper restarts, as on the J1.
+  switch seemed not to stay). The Case Light switch is now the choice, kept over Klipper restarts
+  (`klippergenius.case_light`): the off timer only darkens the light, the switch stays on and the
+  next touch or print start / end brings the light back. Before, the timer and restarts turned
+  the switch off, so the light never came back.
 - Touch correction in the stream host (`TOUCH_CAL` in tft/fbhost.py), fitted to 54 taps on nine
   crosses: the TFT's own calibration put taps up to 28 px inside on the right and bottom, so
   buttons at the edge were hard to hit; mean error 14.8 -> 8 px.
