@@ -208,14 +208,16 @@ without asking.
 
 <p align="center"><img src="manual/vibration.png" width="480" alt="Vibration compensation"></p>
 
-Input shaping against the ripples (ringing) behind corners, found as on the J1 with a test print,
-without an accelerometer. Under **More → Calibrate → Vibration**:
+Input shaping against the ripples (ringing) behind corners and edges, found as on the J1 with
+its test print, without an accelerometer. Under **More → Calibrate → Vibration**:
 
-1. **Print test** (PLA, 210 / 60 °C, about 10 minutes): a 60 mm hollow square in six bands of
-   5 mm, separated by a groove; from the bottom each band is printed with another frequency:
+1. **Print test** (PLA, 210 / 60 °C, about 20 minutes): the model of the J1 test, a "D" of
+   60 x 40 mm, round on the left, straight walls with notches, 48 mm high, printed as a vase at
+   50 mm/s and 1000 mm/s² like on the J1. Above the first 2 mm come six bands of 7.8 mm,
+   separated by a fine line; from the bottom each band is printed with another frequency:
    1 = 25 Hz, 2 = 35, 3 = 45, 4 = 55, 5 = 65, 6 = 75 Hz.
-2. Look at the walls in a flat light, just behind the corners. **X**: the left and right walls,
-   **Y**: the front and back walls (the bed carries Y, its band is often a lower one).
+2. Look at the walls in a flat light, just behind the deep notches. **X**: the front wall,
+   **Y**: the right wall (the bed carries Y, its band is often a lower one).
 3. Tap for **X** and for **Y** the band with the least ripples. If two look equally good, either.
 
 The chosen frequencies apply at once and are kept (`GENIUS_SET_VIBRATION_FREQ AXIS=X FREQ=45`

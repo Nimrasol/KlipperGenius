@@ -24,8 +24,8 @@ class Panel(ScreenPanel):
         text = Gtk.Label(wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR, xalign=0)
         text.set_markup("<small>" + _(
             "Print the test (PLA). Bands from the bottom: 1 = 25 Hz ... 6 = 75 Hz. "
-            "Tap the band with the least ripples behind the corners: X on the left and right "
-            "walls, Y on the front and back walls.") + "</small>")
+            "Tap the band with the least ripples behind the deep notch: X on the front wall, "
+            "Y on the right wall.") + "</small>")
         start = self._gtk.Button("resume", _("Print test"), "color3", self.bts,
                                  Gtk.PositionType.LEFT, 1)
         start.set_vexpand(False)
