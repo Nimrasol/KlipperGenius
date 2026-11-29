@@ -1,6 +1,8 @@
 # KlipperGenius: SAVE_CONFIG without a Klipper restart, as on the KlipperSnapmakerJ1, the saved
 # bed mesh (profile "default") active from startup, and the installed nozzle of the Hemera
-# (swappable nozzles) with the check of a print file against it, as on the J1
+# (swappable nozzles) with the check of a print file against it, as on the J1, and the input shaper
+# frequencies picked from the vibration test print (gcodes/genius_vibration_test.gcode), also as
+# on the J1 (no accelerometer)
 #
 # Probe z_offset (PROBE_CALIBRATE, Z_OFFSET_APPLY_PROBE) and bed mesh profiles are written to
 # printer.cfg as usual, but applied at once instead of restarting Klipper (which drops the homing
@@ -14,6 +16,7 @@ PROBE = "bltouch"
 NOZZLE_VARIABLE = "genius_nozzle"
 NOZZLE_DEFAULT = 0.4
 NOZZLE_TOLERANCE = 0.01
+VIBRATION_VARIABLE = "genius_shaper_freq_%s"  # x / y; unset or 0: input shaping off
 FILE_HEADER_LIMIT = 512 * 1024
 FILE_TAIL_SIZE = 128 * 1024
 
@@ -76,6 +79,7 @@ class KlipperGenius:
         self.save_config = None
         self.nozzle = NOZZLE_DEFAULT
         self.nozzle_check = {"filename": "", "mismatch": False, "file": None, "machine": None}
+        self.vibration = {"x": 0., "y": 0.}
         self.printer.load_object(config, "save_variables")  # needs [save_variables] filename
         self.printer.register_event_handler("klippy:connect", self._connect)
         self.printer.register_event_handler("klippy:ready", self._ready)
@@ -84,9 +88,37 @@ class KlipperGenius:
                                desc=self.cmd_GENIUS_SET_NOZZLE_help)
         gcode.register_command("GENIUS_CHECK_NOZZLE", self.cmd_GENIUS_CHECK_NOZZLE,
                                desc=self.cmd_GENIUS_CHECK_NOZZLE_help)
+        gcode.register_command("GENIUS_SET_VIBRATION_FREQ", self.cmd_GENIUS_SET_VIBRATION_FREQ,
+                               desc=self.cmd_GENIUS_SET_VIBRATION_FREQ_help)
+        gcode.register_command("GENIUS_APPLY_VIBRATION_FREQ",
+                               self.cmd_GENIUS_APPLY_VIBRATION_FREQ,
+                               desc=self.cmd_GENIUS_APPLY_VIBRATION_FREQ_help)
 
     def get_status(self, eventtime):
-        return {"nozzle": self.nozzle, "nozzle_check": self.nozzle_check}
+        return {"nozzle": self.nozzle, "nozzle_check": self.nozzle_check,
+                "vibration": self.vibration}
+
+    cmd_GENIUS_SET_VIBRATION_FREQ_help = (
+        "Keep the input shaper frequency picked from the vibration test: AXIS=X|Y FREQ= (0: off)")
+
+    def cmd_GENIUS_SET_VIBRATION_FREQ(self, gcmd):
+        axis = gcmd.get("AXIS").lower()
+        if axis not in self.vibration:
+            raise gcmd.error("AXIS must be X or Y")
+        freq = gcmd.get_float("FREQ", minval=0., maxval=200.)
+        self.printer.lookup_object("gcode").run_script_from_command(
+            "SAVE_VARIABLE VARIABLE=%s VALUE=%.1f" % (VIBRATION_VARIABLE % axis, freq))
+        self.vibration = dict(self.vibration, **{axis: freq})
+        self.cmd_GENIUS_APPLY_VIBRATION_FREQ(gcmd)
+
+    cmd_GENIUS_APPLY_VIBRATION_FREQ_help = "Input shaper back to the kept frequencies"
+
+    def cmd_GENIUS_APPLY_VIBRATION_FREQ(self, gcmd):
+        self.printer.lookup_object("gcode").run_script_from_command(
+            "SET_INPUT_SHAPER SHAPER_FREQ_X=%.1f SHAPER_FREQ_Y=%.1f"
+            % (self.vibration["x"], self.vibration["y"]))
+        gcmd.respond_info("Vibration compensation: X %s, Y %s" % tuple(
+            "%.0f Hz" % f if f else "off" for f in (self.vibration["x"], self.vibration["y"])))
 
     cmd_GENIUS_SET_NOZZLE_help = "Set the installed nozzle: GENIUS_SET_NOZZLE DIAMETER=0.4"
 
@@ -118,6 +150,12 @@ class KlipperGenius:
     def _ready(self):
         variables = self.printer.lookup_object("save_variables").allVariables
         self.nozzle = float(variables.get(NOZZLE_VARIABLE, NOZZLE_DEFAULT))
+        self.vibration = {a: float(variables.get(VIBRATION_VARIABLE % a, 0.)) for a in "xy"}
+        # the config keeps the shaper off (freq 0); the kept frequencies apply from startup
+        reactor = self.printer.get_reactor()
+        reactor.register_callback(lambda e: self.printer.lookup_object("gcode").run_script(
+            "SET_INPUT_SHAPER SHAPER_FREQ_X=%.1f SHAPER_FREQ_Y=%.1f"
+            % (self.vibration["x"], self.vibration["y"])))
         # Klipper no longer loads the saved mesh at startup; as Marlin did, it applies to every print
         # (the slicer start code need not load it)
         bed_mesh = self.printer.lookup_object("bed_mesh", None)

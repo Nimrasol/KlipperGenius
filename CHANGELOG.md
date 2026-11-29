@@ -4,6 +4,14 @@ Changes collect under **Unreleased**; a version tag is set only for a stable rel
 
 ## Unreleased
 
+- Vibration compensation as on the J1 (no accelerometer): `[input_shaper]` (ei, damping 0.1, off
+  until measured), a test print in six bands from 25 to 75 Hz (`gcodes/genius_vibration_test.gcode`
+  from `scripts/genius_vibration_test.py`, linked into the file list by install.sh), and More ->
+  Calibrate -> Vibration to pick the band for X and Y (`GENIUS_SET_VIBRATION_FREQ`, kept in
+  `klippergenius_variables.cfg`, applied at startup). Calibrate holds Z Offset too;
+  KlipperScreen's accelerometer Input Shaper page is hidden. CANCEL_PRINT restores the kept
+  frequencies after a cancelled test.
+- `pressure_advance: 0.0` in `[extruder]`, to be measured.
 - X / Y: `full_steps_per_rotation: 400` (0.9 degree motors), `rotation_distance: 39.6`; the steps
   per mm (161.6, from Marlin) and so the moves stay the same.
 - Print page fits 320x240: the main view shows the remaining time (with the end time) and no

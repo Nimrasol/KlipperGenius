@@ -50,8 +50,11 @@ Raspberry Pi ── USB ──> MKS SGen L V2 ─┬─ USB serial port 0: Klipp
 - **A home page for the daily work.** Nozzle and bed with temperature, target and ON/OFF,
   Home All, a **service position** (nozzle to the front, 100 mm up, for cleaning and nozzle
   changes), motors and heaters off, and Print, Move and Mesh below.
-- **All of Klipper.** Bed mesh with the BLTouch, input shaping, pressure advance, macros, the
-  configuration in plain text, and Moonraker for the slicer and web interfaces.
+- **All of Klipper.** Bed mesh with the BLTouch, input shaping (found with a test print as on
+  the J1, no accelerometer), pressure advance, macros, the configuration in plain text, and
+  Moonraker for the slicer and web interfaces.
+- **Swappable nozzles.** The installed size is set on the screen; a print sliced for another one
+  asks first, as on the J1.
 - **Found by name.** The printer answers as `genius.local`, with Mainsail at
   `http://genius.local`; the name can be changed on the screen (More → Network → Network Name),
   as on the J1.

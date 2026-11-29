@@ -6,7 +6,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
-from . import home, hostname, light, nozzle
+from . import home, hostname, light, nozzle, vibration
 
 
 def init(screen):
@@ -21,6 +21,8 @@ def init(screen):
             return light
         if panel == "genius_nozzle":  # installed nozzle (print check in klippergenius.py)
             return nozzle
+        if panel == "genius_vibration":  # vibration compensation test, as on the J1
+            return vibration
         module = load_panel(panel)
         if panel == "move":
             _swap_y(screen, module.Panel)
@@ -80,7 +82,7 @@ def _subscribe_nozzle(screen):
     from ks_includes.MoonrakerApi import MoonrakerApi
 
     def object_subscription(self, updates):
-        updates["objects"]["klippergenius"] = ["nozzle"]
+        updates["objects"]["klippergenius"] = ["nozzle", "vibration"]
 
         def done(result, method, params, *args):
             status = result.get("result", {}).get("status", {}) if isinstance(result, dict) else {}

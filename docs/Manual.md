@@ -24,6 +24,8 @@ buttons and larger text for the small screen.
 - [Bed Mesh](#bed-mesh)
 - [Z Offset](#z-offset)
 - [Nozzle](#nozzle)
+- [Vibration compensation](#vibration-compensation)
+- [Pressure advance](#pressure-advance)
 - [More](#more)
   - [Tuning](#tuning)
   - [Limits](#limits)
@@ -176,7 +178,7 @@ loaded with a tap on it.
 
 <p align="center"><img src="manual/z-offset.png" width="480" alt="Z offset"></p>
 
-Under **More → Z Offset**, with the nozzle at printing temperature and the axes homed:
+Under **More → Calibrate → Z Offset**, with the nozzle at printing temperature and the axes homed:
 
 1. **Start**: the probe measures the middle of the bed, then the nozzle moves above that point.
 2. Slide a sheet of paper under the nozzle. **Lower Nozzle** / **Raise Nozzle** with the distance
@@ -202,6 +204,30 @@ print was started there or from the slicer. The diameter comes from the file: Cu
 the header, PrusaSlicer and OrcaSlicer in their settings at the end; a file without it prints
 without asking.
 
+## Vibration compensation
+
+<p align="center"><img src="manual/vibration.png" width="480" alt="Vibration compensation"></p>
+
+Input shaping against the ripples (ringing) behind corners, found as on the J1 with a test print,
+without an accelerometer. Under **More → Calibrate → Vibration**:
+
+1. **Print test** (PLA, 210 / 60 °C, about 10 minutes): a 60 mm hollow square in six bands of
+   5 mm, separated by a groove; from the bottom each band is printed with another frequency:
+   1 = 25 Hz, 2 = 35, 3 = 45, 4 = 55, 5 = 65, 6 = 75 Hz.
+2. Look at the walls in a flat light, just behind the corners. **X**: the left and right walls,
+   **Y**: the front and back walls (the bed carries Y, its band is often a lower one).
+3. Tap for **X** and for **Y** the band with the least ripples. If two look equally good, either.
+
+The chosen frequencies apply at once and are kept (`GENIUS_SET_VIBRATION_FREQ AXIS=X FREQ=45`
+does the same; `FREQ=0` switches an axis off). Until then the compensation is off. The test file
+is `genius_vibration_test.gcode` in the file list.
+
+## Pressure advance
+
+On, with 0 until measured: OrcaSlicer, **Calibration → Pressure Advance**, prints a test with
+the Klipper commands built in. Put the best value into the filament profile of the slicer, or as
+`pressure_advance:` in the `[extruder]` section; a Hemera usually lands between 0.02 and 0.06.
+
 ## More
 
 <p align="center"><img src="manual/more.png" width="480" alt="More menu"></p>
@@ -221,7 +247,7 @@ The gear in the action bar of the home page. The entries, in the order of the J1
 | **Console** | [G-code console](#console) |
 | **Update** | [updates](#update) |
 | **System** | [Pi load, restart and shutdown](#system) |
-| **Z Offset** | [Z Offset](#z-offset) |
+| **Calibrate** | [Z Offset](#z-offset) and [Vibration](#vibration-compensation) |
 
 The bed mesh is on the home page (**Mesh**).
 

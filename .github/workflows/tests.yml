@@ -19,5 +19,7 @@ jobs:
         run: sh firmware/klipper/test_divisor.sh
       - name: SAVE_CONFIG without restart (which changes apply live)
         run: python3 klippy/extras/klippergenius.py
+      - name: vibration test print up to date with its generator
+        run: python3 scripts/genius_vibration_test.py --check
       - name: version pins and touch screen firmware version
         run: python3 scripts/genius_versions.py --check

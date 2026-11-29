@@ -39,6 +39,11 @@ for module in "$REPO_DIR"/klippy/extras/*.py; do
     exclude "$KLIPPER_DIR" "klippy/extras/$name"
 done
 
+# --- Klipper: test prints in the file list (vibration compensation test)
+for file in "$REPO_DIR"/gcodes/*.gcode; do
+    ln -sfn "$file" "$DATA_DIR/gcodes/$(basename "$file")"
+done
+
 # --- Klipper: printer configuration, included from printer.cfg
 ln -sfn "$REPO_DIR/config" "$CONFIG_DIR/KlipperGenius"
 python3 - "$CONFIG_DIR/printer.cfg" <<'PY'
