@@ -28,6 +28,8 @@ def init(screen):
             _z_arrows(screen, module.Panel)
         if panel == "temperature":
             _nozzle_button(screen, module.Panel)
+        if panel == "job_status":
+            _compact_print_page(module.Panel)
         return module
 
     screen._load_panel = _load_panel
@@ -179,6 +181,28 @@ def _z_arrows(screen, panel_class):
         self.buttons["zneg"].set_image(screen.gtk.Image("arrow-down", scale, scale))
 
     panel_class.__init__ = __init__
+
+
+def _compact_print_page(panel_class):
+    # Print page on 320x240: five info rows pushed Pause / Cancel / Tuning half off the screen.
+    # The main view keeps the remaining time (with the end time); the elapsed time is in the time
+    # view (a tap on it), which drops the slicer, file and filament estimates: all nearly the same
+    if getattr(panel_class, "_genius_compact", False):
+        return
+    panel_class._genius_compact = True
+    status, times = panel_class.create_status_grid, panel_class.create_time_grid
+
+    def create_status_grid(self, widget=None):
+        status(self, widget)
+        self.status_grid.remove_row(3)  # elapsed
+
+    def create_time_grid(self, widget=None):
+        times(self, widget)
+        for row in (5, 4, 3):  # filament, file, slicer
+            self.time_grid.remove_row(row)
+
+    panel_class.create_status_grid = create_status_grid
+    panel_class.create_time_grid = create_time_grid
 
 
 def _nozzle_button(screen, panel_class):

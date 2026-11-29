@@ -4,6 +4,12 @@ Changes collect under **Unreleased**; a version tag is set only for a stable rel
 
 ## Unreleased
 
+- X / Y: `full_steps_per_rotation: 400` (0.9 degree motors), `rotation_distance: 39.6`; the steps
+  per mm (161.6, from Marlin) and so the moves stay the same.
+- Print page fits 320x240: the main view shows the remaining time (with the end time) and no
+  elapsed row, so Pause / Cancel / Tuning are no longer cut off; the time view (a tap on it) keeps
+  elapsed, left and total, without the slicer, file and filament estimates.
+- CANCEL_PRINT lifts Z only when homed (it failed before for a print cancelled before G28).
 - Installed nozzle of the Hemera (swappable nozzles): More -> Nozzle on the touch screen or
   `GENIUS_SET_NOZZLE DIAMETER=`, kept in `klippergenius_variables.cfg`, shown on the home page.
   As on the J1, a print sliced for another nozzle (Cura header, PrusaSlicer / OrcaSlicer settings)
