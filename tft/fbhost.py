@@ -14,6 +14,12 @@ from Xlib.ext import xtest
 W, H, BAND = 320, 240, 16
 RUNS_PER_LINE = 250   # RLE runs per #D line (1000 base64 chars, below FB_LINE_MAX)
 REPAINT_S = 30        # full picture this often: a #W line has no checksum, a damaged one leaves a stain
+# Touch correction (x, y) -> (ax + by + c, dx + ey + f), fitted to 54 taps on 9 crosses of this
+# Genius TFT (2026-11-29): the TFT's own calibration put taps up to 28 px inside on the right and
+# bottom, so buttons at the edge were hard to hit; mean error 14.8 -> 8 px (the rest is the
+# scatter of the taps themselves).
+# shortcut: one display's values, measure again for another display
+TOUCH_CAL = ((1.0109, 0.0737, -3.0844), (0.0507, 1.1052, -17.3868))
 
 
 def rle(px):
@@ -50,11 +56,12 @@ def dirty_rects(cur, prev):
 
 
 def touch_xy(x, y):
-    """TFT sends calibrated coords as uint16: taps just past the edge wrap to ~65535, clamp them back."""
-    def fix(v, size):
-        v = v - 65536 if v > 32767 else v
-        return min(max(v, 0), size - 1)
-    return fix(x, W), fix(y, H)
+    """TFT sends calibrated coords as uint16: taps just past the edge wrap to ~65535; unwrap,
+    correct (TOUCH_CAL) and clamp them onto the screen."""
+    x, y = (v - 65536 if v > 32767 else v for v in (x, y))
+    (a, b, c), (d, e, f) = TOUCH_CAL
+    return (min(max(round(a * x + b * y + c), 0), W - 1),
+            min(max(round(d * x + e * y + f), 0), H - 1))
 
 
 class Link:
@@ -175,7 +182,8 @@ def selftest():
     assert dirty_rects(b, a) == [(30, 20, 10, 1)]
     assert dirty_rects(a, None) == [(0, 0, W, H)]
     assert checked_b64(b"\x01\x02\x03") == "AQID.06"
-    assert touch_xy(65533, 400) == (0, H - 1) and touch_xy(100, 50) == (100, 50)
+    assert touch_xy(65533, 400) == (23, H - 1) and touch_xy(100, 50) == (102, 43)
+    assert touch_xy(65000, 65000) == (0, 0)
     check_firmware(struct.pack("<II", 0x2000F000, 0x08007131) + bytes(2048))
     for bad in (b"x", struct.pack("<II", 0x20018000, 0x08007131) + bytes(2048),   # GD32 RAM size
                 struct.pack("<II", 0x2000F000, 0x08000131) + bytes(2048)):         # over the bootloader

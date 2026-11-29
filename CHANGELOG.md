@@ -4,6 +4,9 @@ Changes collect under **Unreleased**; a version tag is set only for a stable rel
 
 ## Unreleased
 
+- Touch correction in the stream host (`TOUCH_CAL` in tft/fbhost.py), fitted to 54 taps on nine
+  crosses: the TFT's own calibration put taps up to 28 px inside on the right and bottom, so
+  buttons at the edge were hard to hit; mean error 14.8 -> 8 px.
 - Vibration compensation as on the J1 (no accelerometer): `[input_shaper]` (ei, damping 0.1, off
   until measured), a test print in six bands from 25 to 75 Hz (`gcodes/genius_vibration_test.gcode`
   from `scripts/genius_vibration_test.py`, linked into the file list by install.sh), and More ->
